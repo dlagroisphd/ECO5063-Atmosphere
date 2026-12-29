@@ -2,7 +2,7 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-
 // Remplacer uniquement les valeurs ci-dessous par celles de la NOUVELLE application Web Firebase ATM.
 // Ne jamais réutiliser la configuration du PROSIT Astro.
 export const firebaseConfig = {
- apiKey: 'AIzaSyCGD4m28PrcYV4XLEXqmad61ggMGcI4kZE',
+ apiKey: 'AIzaSyCGD4m28PrcYV4XlEXqmad61ggMGcI4kZE',
  authDomain: 'eco5063-atmosphere.firebaseapp.com',
  databaseURL: 'https://eco5063-atmosphere-default-rtdb.firebaseio.com/',
  projectId: 'eco5063-atmosphere',
