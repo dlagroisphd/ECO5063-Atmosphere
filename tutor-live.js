@@ -6,7 +6,7 @@ import {auth,db,$} from './common.js';
 import {doc,collection,onSnapshot} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {getDatabase,ref,onValue} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 import {showRich} from './rich-editor.js?v=57quater';
-const rtdb=getDatabase(app,'https://eco5063-app-default-rtdb.firebaseio.com/'), root=$('liveWriting'), grid=$('liveGrid'), status=$('liveStatus');
+const rtdb=getDatabase(app), root=$('liveWriting'), grid=$('liveGrid'), status=$('liveStatus');
 const colors=['#56c6a9','#79aaff','#df91df','#efb56b'];
 let stops=[],timer,resize,epoch=0,offset=0,connected=false,config=null,rows={},roster={},cards=[];
 let stopConfig=null,watchEpoch=0,currentSession=null,assignmentKey=null;

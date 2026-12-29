@@ -2,7 +2,7 @@ import {app} from './firebase-config.js';
 import {auth,db,$} from './common.js';
 import {getDatabase,ref,update,get} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 import {doc,collection,getDocFromServer,getDocsFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-const rtdb=getDatabase(app,'https://eco5063-app-default-rtdb.firebaseio.com/');
+const rtdb=getDatabase(app);
 export async function execute(sync,verifyOnly=false){
  const buttons=[$('syncPresence'),$('revokePresence')];buttons.forEach(b=>b.disabled=true);
  const out=$('presenceStatus');

@@ -7,13 +7,13 @@ function syncStudentPresence(uid){
  desiredPresence=uid||null;
  if(!desiredPresence&&!presenceModule)return;
  if(presenceModule){try{presenceModule.syncStudentPresence(desiredPresence);}catch(e){console.warn('Présence portail :',e);}return;}
- if(!presenceLoading)presenceLoading=import('./portal-presence.js?v=34172').then(m=>{presenceModule=m;syncStudentPresence(desiredPresence);}).catch(e=>console.warn('Présence portail indisponible :',e)).finally(()=>{presenceLoading=null;});
+ if(!presenceLoading)presenceLoading=import('./portal-presence.js?v=017').then(m=>{presenceModule=m;syncStudentPresence(desiredPresence);}).catch(e=>console.warn('Présence portail indisponible :',e)).finally(()=>{presenceLoading=null;});
 }
 async function stopStudentPresence(){desiredPresence=null;try{await presenceModule?.stopStudentPresence();}catch(e){console.warn('Présence portail :',e);}}
 import {syncSummary} from './shared-summary.js?v=3521';
 import {syncStudentTurn} from "./diagram-turn.js?v=352";
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
-import {syncCollaborative,flushCollaborative} from './collaborative.js?v=3522';
+import {syncCollaborative,flushCollaborative} from './collaborative.js?v=017';
 import {renderPhases,archiveAccess,archiveMessage} from './phases.js?v=352';
 import {syncTeachingDocuments} from './teaching-student.js?v=66quinquies4fix8';
 import {auth,db,$,status,fail} from './common.js';
