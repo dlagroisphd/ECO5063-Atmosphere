@@ -1,40 +1,40 @@
 .guideNav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #guideReaderQuestions{margin:6px 0}
-.guideNavButton,#guideReaderTools button{margin:0;padding:5px 10px;min-height:32px;font-size:.87rem;border:1px solid #b2a47f;background:#e9dbb4;color:#25271e}
-.guideNavButton[aria-pressed=true]{border-color:#d9b75e;background:#d9b75e;color:#182332;font-weight:650}
+.guideNavButton,#guideReaderTools button{margin:0;padding:5px 10px;min-height:32px;font-size:.87rem;border:1px solid #a6b9bf;background:#e5eef1;color:#20333b}
+.guideNavButton[aria-pressed=true]{border-color:#a7ced7;background:#a7ced7;color:#182332;font-weight:650}
 #guideReaderTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
 #guideReaderTools[hidden]{display:none!important}
-#guideReaderTitle{font-size:1.12rem;margin:10px 0 6px;color:#e8d6ad}
-#guideReaderStatus{margin:5px 0;font-size:.85rem;color:#524c3b}
-#guideReaderContent{max-height:70vh;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 9px 5px 2px;color:#26271f;overflow-wrap:anywhere}
+#guideReaderTitle{font-size:1.12rem;margin:10px 0 6px;color:#244a59}
+#guideReaderStatus{margin:5px 0;font-size:.85rem;color:#4c626c}
+#guideReaderContent{max-height:70vh;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 9px 5px 2px;color:#20303a;overflow-wrap:anywhere}
 #guideReaderContent:empty{display:none}
-.guideAnswer{background:#fff1b5;color:#302719;border:1px solid #e1cb78;border-left:5px solid #c29425;border-radius:9px;padding:13px 15px;margin:10px 0;scroll-margin-top:8px;line-height:1.57}
-.guideAnswer:focus{outline:2px solid #d9b75e;outline-offset:2px}
+.guideAnswer{background:#fcf6e8;color:#302719;border:1px solid #ddc9a5;border-left:5px solid #ae8953;border-radius:9px;padding:13px 15px;margin:10px 0;scroll-margin-top:8px;line-height:1.57}
+.guideAnswer:focus{outline:2px solid #a7ced7;outline-offset:2px}
 .guideAnswerTitle{display:flex;align-items:baseline;gap:9px;margin:0 0 6px;font-size:1rem;font-weight:700}
-.guideQuestionId{background:#d7af4d;color:#302719;border-radius:5px;padding:2px 7px;font-size:.79rem;flex-shrink:0}
+.guideQuestionId{background:#e5cda6;color:#302719;border-radius:5px;padding:2px 7px;font-size:.79rem;flex-shrink:0}
 .guideQuestionTitle{min-width:0}
 .guideAnswerBody p,.guideDeepBody p{margin:0 0 .65em}
 .guideAnswerBody p:last-child,.guideDeepBody p:last-child{margin-bottom:0}
-.guideContextHeading{font-size:.96rem;font-weight:600;margin:15px 0 6px;color:#35372d}
-.guideDeep{background:#edddb2;border:1px solid #b6a277;border-radius:7px;margin:7px 0}
-.guideDeep>summary{cursor:pointer;padding:8px 11px;color:#35372d;font-size:.9rem}
-.guideDeep[open]>summary{border-bottom:1px solid #b6a277}
+.guideContextHeading{font-size:.96rem;font-weight:600;margin:15px 0 6px;color:#354b52}
+.guideDeep{background:#ebf2f3;border:1px solid #afc0c6;border-radius:7px;margin:7px 0}
+.guideDeep>summary{cursor:pointer;padding:8px 11px;color:#354b52;font-size:.9rem}
+.guideDeep[open]>summary{border-bottom:1px solid #afc0c6}
 .guideDeepBody{padding:11px 13px;line-height:1.6;font-size:.94rem}
 .guideMathDisplay{overflow-x:auto;white-space:nowrap;padding:8px 3px;margin:8px 0;text-align:center}
 .guideMath{white-space:normal;overflow-wrap:anywhere}
 .guideTableWrap{overflow-x:auto;margin:10px 0}
 .guideTable{width:100%;border-collapse:collapse;font-size:.9em;color:inherit}
-.guideTable th,.guideTable td{border:1px solid #b3a37b;padding:6px 8px;text-align:left;vertical-align:top}
-.guideTable th{background:#e9d7a6}
-.guideAnswer .guideTable th{background:#e9d89a}
+.guideTable th,.guideTable td{border:1px solid #adbec5;padding:6px 8px;text-align:left;vertical-align:top}
+.guideTable th{background:#e0ebef}
+.guideAnswer .guideTable th{background:#efe7d5}
 .guideRaw{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:650px){#guideReaderContent{max-height:65vh;padding-right:4px}.guideAnswer{padding:10px}}
 @media print{#guideReaderSetup{display:none!important}}
 
 /* Q-by-Q guided discussion; follow-up prompts remain immediately visible. */
-.guideRelances{margin-top:14px;padding:10px 12px;background:#fff9e2;border-top:1px solid #d1b76d;border-radius:6px;color:#302719}
+.guideRelances{margin-top:14px;padding:10px 12px;background:#fffcf5;border-top:1px solid #d4c29c;border-radius:6px;color:#302719}
 .guideRelances h5{margin:0 0 8px;font-size:.94rem;color:#77561a}
 .guideRelanceBody{line-height:1.5;font-size:.95rem}
-.guideRelanceBody+.guideRelanceBody{border-top:1px solid #dfc985;margin-top:9px;padding-top:9px}
+.guideRelanceBody+.guideRelanceBody{border-top:1px solid #e0d3ba;margin-top:9px;padding-top:9px}
 .guideRelanceBody p:last-child{margin-bottom:0}
-.guideUnassignedRelance{padding:12px;background:#edddb2;border:1px solid #b6a277;border-radius:7px}
+.guideUnassignedRelance{padding:12px;background:#ebf2f3;border:1px solid #afc0c6;border-radius:7px}

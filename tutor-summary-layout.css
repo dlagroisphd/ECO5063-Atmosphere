@@ -1,16 +1,16 @@
 /* Shared panel layout for the two summaries and the tutor live monitor. */
 #summaryGrid[data-panel-layout] {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
 #summaryGrid[data-panel-layout] .summaryTeam {display:contents}
-#summaryGrid[data-panel-layout] .summaryTeamHeader, #liveGrid .liveTeamHeader {min-width:0;padding:12px;background:#f1e4b9;border-radius:8px;overflow-wrap:anywhere}
-#summaryGrid[data-panel-layout] .summaryTeamHeader h3, #liveGrid .liveTeamHeader h3 {color:#483614;margin:0;font-size:1.17em;font-weight:bold;font-family:system-ui,sans-serif;line-height:normal;padding:0;background:transparent;border-radius:0}
-#summaryGrid[data-panel-layout] .summaryRoster, #liveGrid .liveRoster {color:#514b3b;font-size:.95rem;margin-top:8px;line-height:1.4}
-#summaryGrid[data-panel-layout] .summaryCell {min-width:0;display:flex;flex-direction:column;background:#f1e4b9;border:1px solid #b7a579;border-radius:8px;padding:12px}
-#summaryGrid[data-panel-layout] .summaryCell h4 {color:#483614;min-height:2.6em;margin:0 0 8px;font: bold 1em/normal system-ui,sans-serif}
-#summaryGrid[data-panel-layout] .summaryAnswer {flex:1;min-width:0;background:#f6efd9;border:1px solid #b7a579;border-radius:6px;padding:24px 10px 10px;min-height:100px;overflow-wrap:anywhere}
+#summaryGrid[data-panel-layout] .summaryTeamHeader, #liveGrid .liveTeamHeader {min-width:0;padding:12px;background:#eaf2f5;border-radius:8px;overflow-wrap:anywhere}
+#summaryGrid[data-panel-layout] .summaryTeamHeader h3, #liveGrid .liveTeamHeader h3 {color:#244a59;margin:0;font-size:1.17em;font-weight:bold;font-family:system-ui,sans-serif;line-height:normal;padding:0;background:transparent;border-radius:0}
+#summaryGrid[data-panel-layout] .summaryRoster, #liveGrid .liveRoster {color:#455a64;font-size:.95rem;margin-top:8px;line-height:1.4}
+#summaryGrid[data-panel-layout] .summaryCell {min-width:0;display:flex;flex-direction:column;background:#eaf2f5;border:1px solid #a7bbc3;border-radius:8px;padding:12px}
+#summaryGrid[data-panel-layout] .summaryCell h4 {color:#244a59;min-height:2.6em;margin:0 0 8px;font: bold 1em/normal system-ui,sans-serif}
+#summaryGrid[data-panel-layout] .summaryAnswer {flex:1;min-width:0;background:#f5f9fa;border:1px solid #a7bbc3;border-radius:6px;padding:24px 10px 10px;min-height:100px;overflow-wrap:anywhere}
 #summaryGrid[data-panel-layout] .summaryText,
 #summaryGrid[data-panel-layout] .summaryTrace {font:16px Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
 #summaryGrid[data-panel-layout] .summaryTrace details {white-space:normal;margin-top:10px}
-#summaryTraceToggle[aria-pressed=true] {background:#d9b75e;color:#24221c;border-color:#d9b75e}
+#summaryTraceToggle[aria-pressed=true] {background:#a7ced7;color:#1d2930;border-color:#a7ced7}
 #discussionWorkspace[data-mode=guided] #summaryGrid[data-panel-layout] {grid-template-columns:minmax(0,1fr)}
 @media(max-width:950px) {
  #summaryGrid[data-panel-layout] {grid-template-columns:minmax(0,1fr)}

@@ -1,7 +1,26 @@
 /* Identité lumineuse du PROSIT Sciences de l’atmosphère. */
-body { background-color:#f9f3df; background-image:linear-gradient(rgba(255,250,235,.48),rgba(255,250,235,.48)),url("atmosphere.png"); background-size:cover;background-position:center;background-attachment:fixed;background-repeat:no-repeat;color:#25231d; }
-main > section, #dashboard > section, #archives > section, .workArchiveGrid > section {background-color:rgba(247,232,190,.76);}
-header {background:rgba(255,247,222,.76);border:1px solid #c4b484;padding:20px;border-radius:12px;}
-h1{color:#24211a;} .configurationNotice{background:#fff6dc;border:1px solid #b19b62;padding:12px;border-radius:8px;color:#4b3918;}
+body { background-color:#edf3f5; background-image:linear-gradient(rgba(241,248,251,.35),rgba(241,248,251,.35)),url("atmosphere.png"); background-size:cover;background-position:center;background-attachment:fixed;background-repeat:no-repeat;color:#1c292f; }
+main > section, #dashboard > section, #archives > section, .workArchiveGrid > section {background-color:rgba(241,247,249,.80);}
+header {background:rgba(248,252,252,.84);border:1px solid #acc3cb;padding:20px;border-radius:12px;}
+h1{color:#1c292f;} .configurationNotice{background:#fff7e8;border:1px solid #c9b58b;padding:12px;border-radius:8px;color:#4b3918;}
 @media(max-width:800px){body{background-attachment:scroll;}}
 @media print{body{background:white!important;}}
+
+/* Atmosphère V0.1.2 — accents de couleur par espace de travail. */
+header {background:linear-gradient(112deg,rgba(245,251,253,.92),rgba(228,239,242,.77));border-top:4px solid #609baa;}
+header h1{color:#223c49;}
+section h2,section h3{color:#254955;}
+#phasePanel,#phasePanel.studentPilot {background:linear-gradient(118deg,rgba(233,245,249,.96),rgba(221,238,240,.94));border:1px solid #9bb8c4;border-left:4px solid #5b95a8;box-shadow:0 5px 16px #3c5b6a26;}
+#preparationGroup>summary{background:rgba(219,234,240,.87);border-color:#a5bec8;color:#284a59;}
+#preparationGroup>#readiness{background:rgba(250,246,237,.85);border-left:4px solid #b9a479;}
+#teamSetup,#panelSetup,#registration {background:rgba(229,241,234,.84);border-left:4px solid #7da491;}
+#teachingFiles,#teachingDocuments,#tutorGuideSetup,#guideReaderSetup {background:rgba(230,241,248,.84);border-left:4px solid #83aec4;}
+#archiveSetup,#archives,#sessionArchiveSetup {background:rgba(245,241,233,.82);border-left:4px solid #b9a479;}
+#studentDiagram,#diagramSetup,#collaborative,#workbookSetup,#summarySetup,#discussionWorkspace {background:rgba(233,243,244,.84);border-left:4px solid #79a5a7;}
+section#dashboard{background:rgba(242,248,250,.24);border-color:rgba(119,156,171,.35);}
+#questionPilot .questionPilotTeam:nth-child(1){background:#e5f0f6;border-color:#abc5d3;}
+#questionPilot .questionPilotTeam:nth-child(2){background:#e4f0e8;border-color:#a6c6b6;}
+#questionPilot .questionPilotTeam:nth-child(3){background:#f1ede4;border-color:#cbbfa8;}
+button:not(:disabled):hover{filter:brightness(.96);}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #43859a;outline-offset:2px;}
+@media print {header,section,#phasePanel,#phasePanel.studentPilot{box-shadow:none !important;background:#fff !important;}}

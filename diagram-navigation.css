@@ -1,15 +1,15 @@
 /* Navigation changes only the viewport of the collective map. */
-.mapNavigation{margin:8px 0;padding:7px 9px;border:1px solid #b5a375;background:#f7edcf;border-radius:8px}
+.mapNavigation{margin:8px 0;padding:7px 9px;border:1px solid #aebfc6;background:#eef5f7;border-radius:8px}
 .mapNavigationButtons{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.mapNavigationButtons button{background:#e7d4a0;color:#24231d;border:1px solid #a99a76;font-size:.84rem;padding:7px 11px;margin:0}
-.mapNavigationButtons button.mapCurrentSession{border-color:#d4b678}
-.mapNavigationButtons button[aria-pressed=true]:not(:disabled){background:#d9b75e;color:#24221c;border-color:#b28a42}
+.mapNavigationButtons button{background:#dce9ee;color:#1d2930;border:1px solid #98b0ba;font-size:.84rem;padding:7px 11px;margin:0}
+.mapNavigationButtons button.mapCurrentSession{border-color:#a8c0c7}
+.mapNavigationButtons button[aria-pressed=true]:not(:disabled){background:#a7ced7;color:#1d2930;border-color:#568896}
 .mapNavigationButtons button:disabled{opacity:.45;cursor:not-allowed}
-#mapNavigationStatus{display:block;font-size:.8rem;color:#483614;margin-top:5px}
+#mapNavigationStatus{display:block;font-size:.8rem;color:#244a59;margin-top:5px}
 #mapNavigationStatus[hidden],.mapNavigation[hidden]{display:none!important}
 @media print{.mapNavigation{display:none!important}}
 
-.mapNavigationLabel{color:#514b3b;font-size:.8rem;margin-right:3px}
+.mapNavigationLabel{color:#455a64;font-size:.8rem;margin-right:3px}
 
 /* PDF and editable rescue copy share the same compact export row. */
 .diagramActions.mapExportActions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0}
