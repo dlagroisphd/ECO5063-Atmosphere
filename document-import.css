@@ -4,7 +4,7 @@
  align-items:start;margin:16px 0;
 }
 .documentImportGrid>section{
- min-width:0;margin:0;padding:16px 18px;background-color:rgba(247,232,190,.94);
+ min-width:0;margin:0;padding:16px 18px;background-color:rgba(247,232,190,.76);
  overflow-wrap:anywhere;
 }
 .documentImportGrid summary{

@@ -64,7 +64,7 @@
   border: 1px solid #b5a375;
   border-radius: 10px;
   padding: 10px 16px;
-  background: rgba(247,232,190,.94);
+  background: rgba(247,232,190,.76);
 }
 #phaseSchedule > summary { color: #483614; cursor: pointer; font-size: .9rem; }
 #phaseSchedule p { margin: 8px 0; }

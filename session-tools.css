@@ -1,7 +1,7 @@
 /* Disclosures preserve the existing global section, title and button styles. */
 #preparationGroup{margin:16px 0}
-#preparationGroup>summary{padding:14px 20px;background:rgba(247,232,190,.94);border:1px solid #b5a375;border-radius:12px}
-#preparationGroup>section{background-color:rgba(247,232,190,.94)}
+#preparationGroup>summary{padding:14px 20px;background:rgba(247,232,190,.76);border:1px solid #b5a375;border-radius:12px}
+#preparationGroup>section{background-color:rgba(247,232,190,.76)}
 #preparationGroup>section:first-of-type{margin-top:10px}
 #preparationGroup[open]>summary{margin-bottom:8px}
 .helpTeams,.notesGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}

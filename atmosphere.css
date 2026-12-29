@@ -1,7 +1,7 @@
 /* Identité lumineuse du PROSIT Sciences de l’atmosphère. */
 body { background-color:#f9f3df; background-image:linear-gradient(rgba(255,250,235,.48),rgba(255,250,235,.48)),url("atmosphere.png"); background-size:cover;background-position:center;background-attachment:fixed;background-repeat:no-repeat;color:#25231d; }
-main > section, #dashboard > section, #archives > section, .workArchiveGrid > section {background-color:rgba(247,232,190,.94);}
-header {background:rgba(255,247,222,.90);border:1px solid #c4b484;padding:20px;border-radius:12px;}
+main > section, #dashboard > section, #archives > section, .workArchiveGrid > section {background-color:rgba(247,232,190,.76);}
+header {background:rgba(255,247,222,.76);border:1px solid #c4b484;padding:20px;border-radius:12px;}
 h1{color:#24211a;} .configurationNotice{background:#fff6dc;border:1px solid #b19b62;padding:12px;border-radius:8px;color:#4b3918;}
 @media(max-width:800px){body{background-attachment:scroll;}}
 @media print{body{background:white!important;}}
