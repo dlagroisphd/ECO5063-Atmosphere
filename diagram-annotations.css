@@ -1,0 +1,21 @@
+.mapAnnotations {margin:8px 0;padding:9px 12px;background:#f4e7c7e8;border:1px solid #b3a077;border-radius:9px;}
+.mapAnnotations summary {cursor:pointer;font-weight:650;color:#4e3711;}
+.mapAnnotations .annotationForm {margin:10px 0 8px;display:grid;grid-template-columns:minmax(150px,2fr) minmax(115px,1fr);gap:8px;align-items:end;}
+.mapAnnotations label {font-size:.88rem;margin:0;display:block;}
+.mapAnnotations select,.mapAnnotations textarea {width:100%;box-sizing:border-box;margin:3px 0 0;}
+.mapAnnotations textarea {min-height:52px;resize:vertical;}
+.mapAnnotations .annotationTextField {min-width:0;}
+.mapAnnotations .annotationActions {display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.mapAnnotations button {font-size:.85rem;padding:6px 10px;line-height:1.25;min-height:0;}
+.mapAnnotations .annotationList {display:grid;gap:6px;max-height:245px;overflow:auto;margin:7px 0;}
+.mapAnnotations .annotationRow {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;border:1px solid #b7a378;border-left:4px solid #d9b763;border-radius:6px;padding:7px 9px;background:#f4e5bd;}
+.mapAnnotations .annotationRow.correct {border-left-color:#f2958d;}
+.mapAnnotations .annotationRow.resolved {border-left-color:#76b89d;opacity:.85;}
+.mapAnnotations .annotationHeading {font-size:.87rem;font-weight:700;color:#5c4314;margin:0 0 2px;overflow-wrap:anywhere;}
+.mapAnnotations .annotationRow.correct .annotationHeading {color:#8a2a22;}
+.mapAnnotations .annotationRow.resolved .annotationHeading {color:#24563b;}
+.mapAnnotations .annotationMessage {margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.93rem;}
+.mapAnnotations .annotationMeta,.mapAnnotations .annotationStatus {font-size:.78rem;color:#49473d;margin:3px 0;}
+.mapAnnotations .annotationResolvedToggle {display:flex;gap:6px;align-items:center;font-size:.83rem;margin-top:6px;}
+.mapAnnotations .annotationResolvedToggle input {width:auto;margin:0;}
+@media(max-width:720px){.mapAnnotations .annotationForm,.mapAnnotations .annotationRow {grid-template-columns:1fr;}.mapAnnotations .annotationTextField {grid-column:auto;}}

@@ -1,0 +1,471 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed(){return request.auth != null;}
+  function admin(){return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));}
+  function student(){return signed() && exists(/databases/$(database)/documents/allowed/$(request.auth.uid));}
+  function memberPath(){return /databases/$(database)/documents/members/$(request.auth.uid);}
+  function teamPath(id){return /databases/$(database)/documents/teams/$(id);}
+  // V3.4.20.1 : solutionnaires privés, indépendants des documents étudiants.
+  match /tutorGuides/{guideId} {
+   function validGuide() {
+    let d = request.resource.data;
+    return admin()
+      && guideId in ['s1','s2','s3']
+      && d.keys().hasAll(['schemaVersion','session','sourceName','sourceSha256','payload','revision','uploadedBy','uploadedAt'])
+      && d.keys().hasOnly(['schemaVersion','session','sourceName','sourceSha256','payload','revision','uploadedBy','uploadedAt'])
+      && d.schemaVersion == 1 && d.session is int && d.session in [1,2,3]
+      && guideId == 's'+string(d.session)
+      && d.sourceName is string && d.sourceName.size() > 0 && d.sourceName.size() <= 200
+      && d.sourceSha256 is string && d.sourceSha256.matches('^[a-f0-9]{64}$')
+      && d.payload is string && d.payload.size() > 0 && d.payload.size() <= 200000
+      && d.revision is int && d.revision > 0
+      && d.uploadedBy == request.auth.uid && d.uploadedAt == request.time;
+   }
+   allow read: if admin() && guideId in ['s1','s2','s3'];
+   allow create: if validGuide() && request.resource.data.revision == 1;
+   allow update: if validGuide() && request.resource.data.revision == resource.data.revision + 1;
+   allow delete: if admin() && guideId in ['s1','s2','s3'];
+  }
+  // V3.4.20.4 — suivi pédagogique strictement privé, attaché à la version du guide.
+  match /tutorProgress/{slot} {
+   function validProgress(){
+    let d=request.resource.data;
+    let g=get(/databases/$(database)/documents/tutorGuides/$(slot)).data;
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    return slot in ['s1','s2','s3']
+      && d.keys().hasAll(['session','guideRevision','guideSha256','checked','updatedAt','updatedBy'])
+      && d.keys().hasOnly(['session','guideRevision','guideSha256','checked','updatedAt','updatedBy'])
+      && d.session is int && d.session in [1,2,3] && slot=='s'+string(d.session)
+      && d.guideRevision==g.revision && d.guideSha256==g.sourceSha256
+      && d.checked is list && d.checked.size()<=200
+      && c.session==d.session && c.phaseSession==d.session && c.phase==7 && c.get('resetting',false)==false
+      && d.updatedBy==request.auth.uid && d.updatedAt==request.time;
+   }
+   allow read, delete: if admin() && slot in ['s1','s2','s3'];
+   allow create, update: if admin() && validProgress();
+  }
+  // V3.4.22.2 — points de vigilance privés, distincts du suivi de phase 7.
+  match /tutorMapProgress/{slot} {
+   function validProgress(){
+    let d=request.resource.data;
+    let g=get(/databases/$(database)/documents/tutorGuides/$(slot)).data;
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    return slot in ['s1','s2','s3']
+      && d.keys().hasAll(['session','guideRevision','guideSha256','checklistVersion','checked','updatedAt','updatedBy'])
+      && d.keys().hasOnly(['session','guideRevision','guideSha256','checklistVersion','checked','updatedAt','updatedBy'])
+      && d.session is int && d.session in [1,2,3] && slot=='s'+string(d.session)
+      && d.guideRevision==g.revision && d.guideSha256==g.sourceSha256
+      && d.checklistVersion==1 && d.checked is list && d.checked.size()<=40
+      && c.session==d.session && c.phaseSession==d.session && c.phase==8 && c.get('resetting',false)==false
+      && d.updatedBy==request.auth.uid && d.updatedAt==request.time;
+   }
+   allow read, delete: if admin() && slot in ['s1','s2','s3'];
+   allow create, update: if admin() && validProgress();
+  }
+  // V3.4.21 — carnet pédagogique privé, jamais lisible par les étudiants.
+  match /tutorNotes/{slot} {
+   function validNotes(){
+    let d=request.resource.data;
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    return slot in ['s1','s2','s3'] && d.session is int && slot=='s'+string(d.session)
+      && c.get('resetting',false)==false
+      && d.keys().hasAll(['session','general','team1','team2','team3','revision','updatedAt','updatedBy'])
+      && d.keys().hasOnly(['session','general','team1','team2','team3','revision','updatedAt','updatedBy'])
+      && d.general is string && d.general.size()<=10000
+      && d.team1 is string && d.team1.size()<=10000
+      && d.team2 is string && d.team2.size()<=10000
+      && d.team3 is string && d.team3.size()<=10000
+      && d.revision is int && d.updatedAt==request.time && d.updatedBy==request.auth.uid;
+   }
+   allow get, delete: if admin() && slot in ['s1','s2','s3'];
+   allow create: if admin() && validNotes() && request.resource.data.revision==1;
+   allow update: if admin() && validNotes() && request.resource.data.revision==resource.data.revision+1;
+  }
+  // V3.4.21.1 — appel collectif anonyme pour les coéquipiers, journal d'identité privé.
+  function helpJournalPath(session,eventId){return /databases/$(database)/documents/helpJournal/$(session)/entries/$(eventId);}
+  function helpRequestPath(session,team){return /databases/$(database)/documents/helpRequests/$(session+'-t'+team);}
+  function helpResearch(c){return assignmentLocked(c) && c.phase==6 && c.phaseSession==c.session;}
+  function helpEventId(id){return id is string && id.matches('^[A-Za-z0-9]{20}$');}
+  match /helpRequests/{slot} {
+   function conf(){return get(/databases/$(database)/documents/settings/current).data;}
+   function own(c){return registeredStudent() && helpResearch(c) && get(memberPath()).data.team in ['1','2','3']
+     && slot=='s'+string(c.session)+'-t'+get(memberPath()).data.team;}
+   function validRequest(c){
+    let d=request.resource.data;
+    return helpResearch(c) && d.keys().hasAll(['session','team','epoch','state','requestedAt','resolvedAt'])
+      && d.keys().hasOnly(['session','team','epoch','state','requestedAt','resolvedAt','eventId'])
+      && d.session==c.session && d.team in ['1','2','3'] && slot=='s'+string(d.session)+'-t'+d.team
+      && d.epoch==c.get('helpEpoch',null) && d.requestedAt is timestamp;
+   }
+   function matchingJournal(d){
+    let p=helpJournalPath('s'+string(d.session),d.eventId);
+    let e=getAfter(p).data;
+    return !exists(p) && e.session==d.session && e.team==d.team && e.epoch==d.epoch
+      && e.at==request.time && e.uid==request.auth.uid && e.name==get(memberPath()).data.name;
+   }
+   function opening(c){return own(c) && validRequest(c) && request.resource.data.state=='pending'
+     && request.resource.data.requestedAt==request.time && request.resource.data.resolvedAt==null
+     && helpEventId(request.resource.data.eventId) && matchingJournal(request.resource.data);}
+   // Accept closing an older pending request which predates eventId.
+   function closing(c){return (admin() || own(c)) && validRequest(c)
+     && resource.data.state=='pending' && resource.data.epoch==c.get('helpEpoch',null)
+     && request.resource.data.state=='closed' && request.resource.data.resolvedAt==request.time
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','resolvedAt']);}
+   allow get: if admin() || own(conf());
+   allow create: if opening(conf());
+   allow update: if (opening(conf()) && (resource.data.state!='pending' || resource.data.epoch!=conf().get('helpEpoch',null))) || closing(conf());
+   allow delete: if admin();
+  }
+  // Immutable per-request log. Students can ONLY create their own paired entry in the
+  // same atomic transaction; no student can read even their own journal document.
+  match /helpJournal/{session}/entries/{eventId} {
+   function validJournal(){
+    let d=request.resource.data;
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    let m=get(memberPath()).data;
+    let p=helpRequestPath(session,d.team);
+    let r=getAfter(p).data;
+    return session in ['s1','s2','s3'] && helpEventId(eventId)
+      && registeredStudent() && helpResearch(c)
+      && d.keys().hasAll(['session','team','epoch','at','uid','name'])
+      && d.keys().hasOnly(['session','team','epoch','at','uid','name'])
+      && d.session==c.session && session=='s'+string(d.session)
+      && d.team in ['1','2','3'] && m.team==d.team
+      && d.uid==request.auth.uid && d.name is string && d.name==m.name
+      && d.at==request.time && d.epoch==c.get('helpEpoch',null)
+      && r.session==d.session && r.team==d.team && r.epoch==d.epoch
+      && r.state=='pending' && r.eventId==eventId && r.requestedAt==request.time
+      && (!exists(p) || get(p).data.state!='pending' || get(p).data.epoch!=d.epoch);
+   }
+   allow read, delete: if admin() && session in ['s1','s2','s3'];
+   allow create: if validJournal();
+  }
+  // V3.0 étape 50 : seuls les documents publiés et leur version active.
+  function registeredStudent(){return student() && exists(memberPath());}
+  function activeTeachingVersion(slot, version){
+   let d = get(/databases/$(database)/documents/teachingFiles/$(slot)).data;
+   return registeredStudent() && d.published == true && d.version == version;
+  }
+  match /teachingFiles/{slot} {
+   allow get, list: if admin() || (registeredStudent() && resource.data.published == true);
+   allow write: if admin();
+   match /versions/{version} {
+    allow read, write: if admin();
+    match /chunks/{chunk} {
+     allow get: if admin() || activeTeachingVersion(slot, version);
+     allow list, write: if admin();
+    }
+   }
+  }
+  function logPath(session){return /databases/$(database)/documents/conceptMapLogs/$(session);}
+  function mapPath(session){return /databases/$(database)/documents/conceptMaps/$(session);}
+  function logSlot(rev){return 'r'+string(rev % 4);}
+  function validLogEntry(e,rev){return e is map && e.keys().hasOnly(['revision','at','uid','tutor']) && e.revision==rev && e.at==request.time && e.uid==request.auth.uid && e.tutor==admin();}
+  function matchingLog(session,rev){return validLogEntry(getAfter(logPath(session)).data[logSlot(rev)],rev);}
+  // V3.4.22.3 : copies immuables de la carte collective, réservées au tuteur.
+  match /conceptMapBackups/{session}/points/{pointId} {
+   function phaseEight(c){
+    return c.session in [1,2,3] && session=='s'+string(c.session)
+      && c.phase==8 && c.phaseSession==c.session && c.get('resetting',false)==false;
+   }
+   function validPoint(){
+    let d=request.resource.data;
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    let after=getAfter(/databases/$(database)/documents/settings/current).data;
+    let m=d.reason=='start'?getAfter(mapPath(session)).data:get(mapPath(session)).data;
+    return session in ['s1','s2','s3']
+      && d.keys().hasAll(['session','xml','revision','sourceAt','at','reason','fromOwner','toOwner','uid'])
+      && d.keys().hasOnly(['session','xml','revision','sourceAt','at','reason','fromOwner','toOwner','uid','markup'])
+      && d.session is int && session=='s'+string(d.session)
+      && d.reason in ['start','transfer','end','close','manual','beforeRestore']
+      && (phaseEight(c) || (d.reason=='start' && phaseEight(after)))
+      && d.fromOwner in ['','tutor','1','2','3','closed']
+      && d.toOwner in ['','tutor','1','2','3','closed']
+      && d.xml is string && d.xml.size() <= 800000 && d.xml==m.xml && d.get('markup',null)==m.get('markup',null)
+      && d.revision is int && d.revision>0 && d.revision==m.revision
+      && d.sourceAt==m.get('at',null) && d.uid==request.auth.uid && d.at==request.time;
+   }
+   allow get, list: if admin() && session in ['s1','s2','s3'];
+   allow create: if admin() && validPoint();
+   allow update: if false;
+   allow delete: if admin() && session in ['s1','s2','s3']
+     && get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==true;
+  }
+  match /conceptMapLogs/{session} {
+   allow get, delete: if admin() && session in ['s1','s2','s3'];
+   function validLog(){let m=getAfter(mapPath(session)).data;let rev=m.revision;let slot=logSlot(rev);return mapWriter(session) && session in ['s1','s2','s3'] && m.at==request.time && request.resource.data.keys().hasOnly(['r0','r1','r2','r3']) && validLogEntry(request.resource.data[slot],rev);}
+   allow create: if validLog() && request.resource.data.keys().size()==1;
+   allow update: if validLog() && request.resource.data.diff(resource.data).affectedKeys().hasOnly([logSlot(getAfter(mapPath(session)).data.revision)]);
+  }
+  // V3.4.23.2 — remarques pédagogiques partagées, séparées de la carte et du bail Draw.io.
+  match /conceptMapAnnotations/{session}/entries/{entryId} {
+   function validSlot(){return session in ['s1','s2','s3'];}
+   function validAnnotation(){
+    let d=request.resource.data;
+    return validSlot() && mapVisible(session)
+      && d.keys().hasAll(['session','targetId','targetKind','targetLabel','text','kind','state','mapRevision','revision','createdAt','updatedAt'])
+      && d.keys().hasOnly(['session','targetId','targetKind','targetLabel','text','kind','state','mapRevision','revision','createdAt','updatedAt'])
+      && d.session is int && session=='s'+string(d.session)
+      && d.targetKind in ['map','panel','concept','edge']
+      && d.targetId is string && d.targetId.size()<=200
+      && ((d.targetKind=='map' && d.targetId=='') || (d.targetKind!='map' && d.targetId.size()>0))
+      && d.targetLabel is string && d.targetLabel.size()>0 && d.targetLabel.size()<=180
+      && d.text is string && d.text.size()>0 && d.text.size()<=600
+      && d.kind in ['correct','clarify'] && d.state in ['open','resolved']
+      && d.mapRevision is int && d.mapRevision>0 && d.revision is int && d.revision>0
+      && d.createdAt is timestamp && d.updatedAt==request.time;
+   }
+   // A student's editing lease never gives access to writing these notes.
+   allow get, list: if validSlot() && (admin() || (registeredStudent() && mapVisible(session) && get(memberPath()).data.team in ['1','2','3']));
+   allow create: if admin() && validAnnotation()
+      && request.resource.data.state=='open' && request.resource.data.revision==1
+      && request.resource.data.createdAt==request.time
+      && request.resource.data.mapRevision<=get(mapPath(session)).data.revision;
+   allow update: if admin() && validAnnotation()
+      && request.resource.data.revision==resource.data.revision+1
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','kind','state','revision','updatedAt']);
+   allow delete: if admin() && validSlot() && (mapVisible(session) || get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==true);
+  }
+  // Official corrected maps, readable only by registered students and the tutor.
+  // No student writes; immutable PDF chunks; the header points at one complete version.
+  match /publishedConceptMaps/{session} {
+   function validSlot(){return session in ['s1','s2','s3'];}
+   function readable(){return registeredStudent() && get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==false;}
+   function validPublication(){
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    let t=c.get('diagramTurn',{});
+    let m=get(/databases/$(database)/documents/conceptMaps/$(session)).data;
+    let d=request.resource.data;
+    return admin() && validSlot() && c.get('resetting',false)==false && c.teamsLocked==true
+      && c.session==d.session && c.phaseSession==d.session && session=='s'+string(d.session)
+      && (c.phase==9 || (c.phase==8 && t is map && t.session==d.session && (t.owner=='closed' || (t.owner=='tutor' && t.get('released',false)==false))))
+      && d.keys().hasOnly(['session','version','sourceRevision','sourceAt','publishedAt','size','chunkCount','sha256'])
+      && d.session is int && d.version is int && d.version>0
+      && d.sourceRevision==m.revision && d.sourceAt==m.at && d.publishedAt==request.time
+      && m.get('markup',{'count':0}).count==0
+      && d.size is int && d.size>0 && d.size<=4800000
+      && d.chunkCount is int && d.chunkCount>=1 && d.chunkCount<=6
+      && d.size>(d.chunkCount-1)*800000 && d.size<=d.chunkCount*800000
+      && d.sha256 is string && d.sha256.matches('^[0-9a-f]{64}$');
+   }
+   allow get: if validSlot() && (admin() || readable());
+   allow create: if validPublication() && request.resource.data.version==1;
+   allow update: if validPublication() && request.resource.data.version==resource.data.version+1;
+   allow delete: if validSlot() && admin() && get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==true;
+   match /chunks/{chunk} {
+    function validChunk(){
+     let h=getAfter(/databases/$(database)/documents/publishedConceptMaps/$(session)).data;
+     let d=request.resource.data;
+     return d.keys().hasOnly(['version','index','data']) && d.version==h.version && d.index is int
+       && d.index>=0 && d.index<h.chunkCount && chunk=='v'+string(d.version)+'-'+string(d.index)
+       && d.data is bytes && d.data.size()==(d.index==h.chunkCount-1?h.size-d.index*800000:800000);
+    }
+    allow get: if validSlot() && (admin() || (readable() && resource.data.version==get(/databases/$(database)/documents/publishedConceptMaps/$(session)).data.version));
+    allow list: if validSlot() && admin();
+    allow create: if validSlot() && admin() && validChunk();
+    allow delete: if validSlot() && admin() && get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==true;
+   }
+  }
+  match /conceptMaps/{session} {
+   allow delete: if admin() && session in ['s1','s2','s3'];
+   allow get: if admin() || (registeredStudent() && (mapVisible(session) || previousMapForCaptain(session)));
+   // V3.4.24: separate, tutor-owned markup field. Scientific XML still
+   // obeys exactly the single-writer turn and logarithmic revision checks.
+   function validMarkup(m){
+    return m is map && m.keys().hasAll(['xml','revision','count']) && m.keys().hasOnly(['xml','revision','count'])
+      && m.xml is string && m.xml.size()<=120000 && m.count is int && m.count>=0 && m.count<=1000
+      && m.revision is int && m.revision>0 && ((m.count==0 && m.xml=='') || (m.count>0 && m.xml.size()>0));
+   }
+   function nextMarkup(){
+    let old=resource.data.get('markup',{'revision':0});
+    let m=request.resource.data.get('markup',null);
+    return validMarkup(m) && m.revision==old.revision+1;
+   }
+   function validMap(){
+    let d=request.resource.data;
+    return mapWriter(session) && session in ['s1','s2','s3'] && d.keys().hasOnly(['xml','revision','at','markup'])
+      && d.keys().hasAll(['xml','revision','at']) && d.xml is string && d.xml.size()<=800000
+      && d.revision is int && d.at==request.time && matchingLog(session,d.revision);
+   }
+   allow create: if validMap() && admin() && request.resource.data.revision==1
+     && (!('markup' in request.resource.data) || (validMarkup(request.resource.data.markup) && request.resource.data.markup.revision==1));
+   allow update: if validMap() && request.resource.data.revision==resource.data.revision+1
+     && (request.resource.data.get('markup',null)==resource.data.get('markup',null) || (admin() && nextMarkup()));
+   // Even with an active captain, only the tutor can update markup, and
+   // this branch cannot change xml, map revision, timestamp or history.
+   allow update: if admin() && session in ['s1','s2','s3'] && mapVisible(session)
+     && get(/databases/$(database)/documents/settings/current).data.diagramTurn.owner in ['1','2','3']
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['markup']) && nextMarkup();
+  }
+  match /admins/{uid}{allow get: if signed() && request.auth.uid==uid;}
+  match /allowed/{uid}{allow get: if signed() && request.auth.uid==uid;}
+  function mapVisible(session){let c=get(/databases/$(database)/documents/settings/current).data;let t=c.get('diagramTurn',{});return t is map && c.get('resetting',false)==false && c.teamsLocked==true && c.phase==8 && c.phaseSession==c.session && t.get('session',0)==c.session && session=='s'+string(c.session);}
+  function previousMapForCaptain(session){let c=get(/databases/$(database)/documents/settings/current).data;return c.session in [2,3] && session=='s'+string(c.session-1) && mapWriter('s'+string(c.session));}
+  function mapWriter(session){let c=get(/databases/$(database)/documents/settings/current).data;let t=c.get('diagramTurn',{});return mapVisible(session) && t.get('released',false)==false && ((admin() && t.owner=='tutor') || (registeredStudent() && get(memberPath()).data.team==t.owner && c.captains.get(t.owner,'')==request.auth.uid));}
+  match /settings/current {allow read: if admin() || student(); allow write: if admin();
+   allow update: if registeredStudent() && resource.data.diagramTurn is map && mapWriter('s'+string(resource.data.session)) && resource.data.diagramTurn.owner!='tutor' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['diagramTurn']) && request.resource.data.diagramTurn.diff(resource.data.diagramTurn).affectedKeys().hasOnly(['released']) && request.resource.data.diagramTurn.released==true;
+  }
+  match /members/{uid}{
+   allow read: if admin() || (student() && request.auth.uid==uid);
+   allow create: if student() && get(/databases/$(database)/documents/settings/current).data.get('teamsLocked',false) == false && get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==false && request.auth.uid==uid && request.resource.data.keys().hasOnly(['name','team']) && request.resource.data.name is string && request.resource.data.name.size()>0 && request.resource.data.name.size()<=100 && request.resource.data.team == '';
+   allow update, delete: if admin();
+  }
+  function assignmentLocked(c){
+    let a=c.get('panelAssignments',{}).get('s'+string(c.session),{});
+    let p=a.get('panels',{});
+    let allowed=[(c.session-1)*3+1,(c.session-1)*3+2,(c.session-1)*3+3];
+    return c.get('teamsLocked',false)==true && c.get('resetting',false)==false && c.session in [1,2,3] && a.get('locked',false)==true && p.get('1',0) in allowed && p.get('2',0) in allowed && p.get('3',0) in allowed && p['1']!=p['2'] && p['1']!=p['3'] && p['2']!=p['3'];
+  }
+  // Student-facing roster: names only, readable during the active collective summary.
+  match /summaryRoster/current {
+   function summaryVisible(){
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    return assignmentLocked(c) && c.get('phaseSession',0)==c.session && c.get('phase',0)>=7;
+   }
+   allow get: if admin() || (registeredStudent() && summaryVisible());
+   allow create, update: if admin()
+     && request.resource.data.keys().hasOnly(['names'])
+     && request.resource.data.names is map
+     && request.resource.data.names.keys().hasAll(['1','2','3'])
+     && request.resource.data.names.keys().hasOnly(['1','2','3'])
+     && request.resource.data.names['1'] is list
+     && request.resource.data.names['2'] is list
+     && request.resource.data.names['3'] is list;
+   allow delete: if admin();
+  }
+  function validArchive(id,key){
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    let a=c.get('panelAssignments',{}).get('s'+string(c.session),{});
+    let p=string(a.get('panels',{}).get(id,0));
+    return assignmentLocked(c) && key in ['p'+p+'a1','p'+p+'a2','p'+p+'a3'];
+  }
+  function archivesAvailable(){
+    let c = get(/databases/$(database)/documents/settings/current).data;
+    let t = c.get('timer', null);
+    return assignmentLocked(c) && c.get('phase',0) == 6 && c.get('phaseSession',0) == c.session
+      && c.get('teamsLocked',false) == true && c.get('archiveMode','locked') == 'auto'
+      && t is map && t.session == c.session && t.phase == 6
+      && t.get('researchMs',0) is number
+      && (t.get('researchMs',0) >= 600000 || (t.running == true && t.anchor is timestamp
+        && request.time >= t.anchor + duration.value(int(600000 - t.get('researchMs',0)), 'ms')));
+  }
+  function reveal(id) {
+    let old = resource.data.get('revealed', []);
+    let next = request.resource.data.revealed;
+    let key = next[old.size()];
+    return student() && exists(memberPath()) && get(memberPath()).data.team == id
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['credits','revealed','lastEvent'])
+      && resource.data.credits > 0 && request.resource.data.credits == resource.data.credits - 1
+      && next is list && next.size() == old.size() + 1 && next == old.concat([key])
+      && !(key in old) && validArchive(id,key) && exists(/databases/$(database)/documents/archiveResources/$(key))
+      && archivesAvailable()
+      && request.resource.data.lastEvent == getAfter(/databases/$(database)/documents/teams/$(id)/history/$(key)).data
+      && request.resource.data.lastEvent.key == key
+      && !exists(/databases/$(database)/documents/teams/$(id)/history/$(key));
+  }
+  match /archiveMetadata/{key} {
+   allow get: if admin() || (student() && exists(memberPath()) && validArchive(get(memberPath()).data.team,key));
+   allow list, write: if admin();
+  }
+  match /archiveResources/{key} {
+   allow get: if admin() || (student() && exists(memberPath()) && key in get(teamPath(get(memberPath()).data.team)).data.get('revealed',[]));
+   allow list, write: if admin();
+  }
+  // Legacy individual notes are retained, but no longer exposed to students.
+  match /teams/{id}/workbooks/{session}/notes/{note} {
+   allow read, write: if admin();
+  }
+  // V3.5.0: each new workbook field is a question from the team's
+  // historically locked panel. Old fields are read-only, never auto-migrated.
+  function legacyWorkbookField(field){return field in ['facts','hypotheses','results'];}
+  function panelQuestion(p,field){
+   return (p==1 && field in ['q1','q2','q3','q4'])
+    || (p==2 && field in ['q5','q6','q7','q8','q9'])
+    || (p==3 && field in ['q10','q11','q12','q13','q14'])
+    || (p==4 && field in ['q1','q2','q3','q4'])
+    || (p==5 && field in ['q5','q6','q7','q8'])
+    || (p==6 && field in ['q9','q10','q11','q12','q13'])
+    || (p==7 && field in ['q1','q2','q3','q4'])
+    || (p==8 && field in ['q5','q6','q7','q8'])
+    || (p==9 && field in ['q9','q10','q11','q12','q13']);
+  }
+  function assignedQuestion(c,id,session,field){
+   let a=c.get('panelAssignments',{}).get(session,{});
+   let p=a.get('panels',{}).get(id,0);
+   return id in ['1','2','3'] && a.get('locked',false)==true
+     && ((session=='s1' && p in [1,2,3]) || (session=='s2' && p in [4,5,6]) || (session=='s3' && p in [7,8,9]))
+     && panelQuestion(p,field);
+  }
+  // V3.5.1 — public pedagogical status, separate from private tutor guides.
+  match /questionReviews/{slot}/entries/{field} {
+   function validSlot(){return slot in ['s1','s2','s3'];}
+   function studentAccess(){
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    return validSlot() && registeredStudent() && c.get('teamsLocked',false)==true && c.get('resetting',false)==false
+      && (assignedQuestion(c,'1',slot,field)||assignedQuestion(c,'2',slot,field)||assignedQuestion(c,'3',slot,field))
+      && (c.get('summaryReleased',{}).get(slot,false)==true || (slot=='s'+string(c.session) && c.phaseSession==c.session && c.phase>=7));
+   }
+   function validReview(){
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    let d=request.resource.data;
+    let p=responsePath(d.team,slot,field);
+    return validSlot() && d.keys().hasAll(['team','status','revision','at']) && d.keys().hasOnly(['team','status','revision','at'])
+      && c.session in [1,2,3] && slot=='s'+string(c.session) && c.phaseSession==c.session && c.phase==7
+      && assignmentLocked(c) && c.get('resetting',false)==false && assignedQuestion(c,d.team,slot,field)
+      && d.status in ['valid','revise'] && d.revision is int && d.revision>=0 && d.at==request.time
+      && d.revision==(exists(p)?get(p).data.revision:0)
+      && (d.status=='revise'||(exists(p)&&get(p).data.text is string&&get(p).data.text.size()>0));
+   }
+   allow get: if (admin() && validSlot()) || studentAccess();
+   allow list, delete: if admin() && validSlot();
+   allow create, update: if admin() && validReview();
+  }
+  function responsePath(id,session,field){return /databases/$(database)/documents/teams/$(id)/workbooks/$(session)/shared/$(field);}
+  function contributionPath(id,session,field,rev){return /databases/$(database)/documents/teams/$(id)/workbooks/$(session)/contributions/$(field+'_'+string(rev));}
+  function matchingContribution(id,session,field,rev,before,after){
+   let p=contributionPath(id,session,field,rev);
+   let e=getAfter(p).data;
+   return !exists(p) && e.field==field && e.revision==rev && e.uid==request.auth.uid && e.at==request.time && e.before==before && e.after==after;
+  }
+  match /teams/{id}/workbooks/{session}/contributions/{entry} {
+   allow read, delete: if admin();
+   allow create: if registeredStudent() && get(memberPath()).data.team==id && validContribution();
+   function validContribution(){
+    let e=request.resource.data;
+    let p=responsePath(id,session,e.field);
+    let next=getAfter(p).data;
+    return id in ['1','2','3'] && session in ['s1','s2','s3'] && assignedQuestion(get(/databases/$(database)/documents/settings/current).data,id,session,e.field) && e.keys().hasOnly(['field','revision','uid','before','after','at']) && e.revision is int && entry==e.field+'_'+string(e.revision) && e.uid==request.auth.uid && e.at==request.time && e.before is string && e.after is string && e.before!=e.after && next.at==request.time && next.revision==e.revision && next.text==e.after && ((!exists(p) && e.revision==1 && e.before=='') || (exists(p) && e.revision==get(p).data.revision+1 && e.before==get(p).data.text));
+   }
+  }
+  match /teams/{id}/workbooks/{session}/shared/{field} {
+   function validField(){return id in ['1','2','3'] && session in ['s1','s2','s3'] && (legacyWorkbookField(field) || assignedQuestion(get(/databases/$(database)/documents/settings/current).data,id,session,field));}
+   function workbookAvailable(){let c=get(/databases/$(database)/documents/settings/current).data;let slot = session + '-pdf';return assignmentLocked(c) && ((c.session == 1 && session == 's1') || (c.session == 2 && session == 's2') || (c.session == 3 && session == 's3')) && c.phaseSession == c.session && c.phase >= 6 && c.phase <= 8 && c.get('workbookOpen',false) == true && get(/databases/$(database)/documents/teachingFiles/$(slot)).data.published == true;}
+   function validWrite(){return assignedQuestion(get(/databases/$(database)/documents/settings/current).data,id,session,field) && registeredStudent() && get(memberPath()).data.team == id && workbookAvailable() && get(/databases/$(database)/documents/settings/current).data.phase <= 7 && request.resource.data.keys().hasAll(['text','revision','at']) && request.resource.data.keys().hasOnly(['text','revision','at']) && request.resource.data.text is string && request.resource.data.text.size() <= 12000 && request.resource.data.revision is int && request.resource.data.at == request.time;}
+   function summaryAvailable(){let c=get(/databases/$(database)/documents/settings/current).data;return c.get("teamsLocked",false)==true && c.get("resetting",false)==false && c.get("panelAssignments",{}).get(session,{}).get("locked",false)==true && (c.get("summaryReleased",{}).get(session,false)==true || (session=="s"+string(c.session) && c.phaseSession==c.session && c.phase>=7));}
+   allow get: if admin() || (validField() && registeredStudent() && (workbookAvailable() || summaryAvailable()));
+   allow list: if admin();
+   allow create: if validWrite() && request.resource.data.revision == 1 && matchingContribution(id,session,field,1,'',request.resource.data.text);
+   allow update: if validWrite() && request.resource.data.revision == resource.data.revision + 1 && matchingContribution(id,session,field,request.resource.data.revision,resource.data.text,request.resource.data.text);
+   allow delete: if admin();
+  }
+  match /teams/{id}{
+   allow read: if admin() || student();
+   allow update: if admin() || reveal(id);
+   allow create,delete: if admin();
+   match /history/{key} {
+    allow read, delete: if admin();
+    allow create: if student() && get(memberPath()).data.team == id
+      && request.resource.data.keys().hasOnly(['key','uid','name','session','at'])
+      && request.resource.data.key == key && request.resource.data.uid == request.auth.uid
+      && request.resource.data.name == get(memberPath()).data.name
+      && request.resource.data.session == get(/databases/$(database)/documents/settings/current).data.session
+      && request.resource.data.at == request.time
+      && getAfter(teamPath(id)).data.lastEvent == request.resource.data
+      && getAfter(teamPath(id)).data.credits == get(teamPath(id)).data.credits - 1
+      && !(key in get(teamPath(id)).data.get('revealed',[]))
+      && key in getAfter(teamPath(id)).data.revealed;
+   }
+  }
+ }
+}

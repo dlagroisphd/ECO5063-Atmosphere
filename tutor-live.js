@@ -1,0 +1,82 @@
+import {questionFields} from './workbook-questions.js?v=350';
+import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
+import {sessions} from './session-map.js?v=65';
+import {app} from './firebase-config.js';
+import {auth,db,$} from './common.js';
+import {doc,collection,onSnapshot} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {getDatabase,ref,onValue} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
+import {showRich} from './rich-editor.js?v=57quater';
+const rtdb=getDatabase(app,'https://eco5063-app-default-rtdb.firebaseio.com/'), root=$('liveWriting'), grid=$('liveGrid'), status=$('liveStatus');
+const colors=['#56c6a9','#79aaff','#df91df','#efb56b'];
+let stops=[],timer,resize,epoch=0,offset=0,connected=false,config=null,rows={},roster={},cards=[];
+let stopConfig=null,watchEpoch=0,currentSession=null,assignmentKey=null;
+const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
+// Preserve source UTF-16 offsets independently of KaTeX's generated DOM.
+let mathLoader;
+function loadMath(){if(window.katex)return Promise.resolve(window.katex);if(!mathLoader)mathLoader=new Promise((resolve,reject)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css';document.head.append(css);const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js';script.onload=()=>window.katex?resolve(window.katex):reject(Error('KaTeX indisponible'));script.onerror=reject;document.head.append(script);});return mathLoader;}
+function mapText(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],map=[];while(w.nextNode())nodes.push(w.currentNode);let offset=0;for(const n of nodes){const parts=n.data.split(/(\\\([\s\S]*?\\\))/g);const f=document.createDocumentFragment();for(const part of parts){if(!part)continue;const eq=part.startsWith('\\(')&&part.endsWith('\\)');const node=eq?document.createElement('span'):document.createTextNode(part);if(eq){node.className='liveEquation';node.textContent=part;}map.push({node,start:offset,end:offset+part.length,eq,source:part});offset+=part.length;f.append(node);}n.replaceWith(f);}return map;}
+function rectAt(c,n){for(const m of c.map||[]){if(n<m.start||n>m.end)continue;if(m.eq){const b=m.node.getBoundingClientRect();return {left:n===m.start?b.left:b.right,top:b.top,height:b.height};}const r=document.createRange();r.setStart(m.node,n-m.start);r.collapse(true);return r.getClientRects()[0]||null;}return null;}
+async function renderMath(c,seq,valid){if(!c.map.some(m=>m.eq))return;try{const k=await loadMath();if(!valid()||seq!==c.seq)return;for(const m of c.map.filter(m=>m.eq)){try{k.render(m.source.slice(2,-2),m.node,{throwOnError:true,trust:false,maxExpand:100,maxSize:10});}catch{m.node.textContent=m.source;}}paint();}catch{if(valid()&&seq===c.seq){c.mathError=true;paint();}}}
+// A session change replaces only session-specific listeners and their DOM.
+function stopSession(){
+ epoch++;stops.forEach(f=>f());stops=[];clearInterval(timer);timer=null;resize?.disconnect();resize=null;
+ cards=[];rows={};roster={};connected=false;offset=0;currentSession=null;assignmentKey=null;grid.replaceChildren();
+}
+function stop(){
+ watchEpoch++;stopConfig?.();stopConfig=null;stopSession();config=null;status.textContent='';
+}
+function paint(){
+ if(currentSession===null||!config)return;
+ const live=config.session===currentSession&&config.phaseSession===currentSession&&config.phase>=6&&config.phase<=8&&config.workbookOpen===true&&config.teamsLocked===true&&!config.resetting;
+ status.textContent='Séance '+currentSession+' — '+(!locked(config,currentSession)?'Attributions à verrouiller avant le suivi des questions.':!live?'Document verrouillé ou séance inactive — réponses enregistrées uniquement.':connected?'Présence en direct — texte actualisé après sauvegarde.':'Connexion de présence indisponible.');
+for(const c of cards){c.layer.replaceChildren();c.names.replaceChildren();if(!live||!connected||c.presenceError){c.names.textContent=c.presenceError?'Présence indisponible.':'Présence non affichée.';continue;}const now=Date.now()+offset;const users=Object.entries(rows[c.team]?.[c.field]||{}).map(([uid,s])=>[uid,Object.values(s||{}).filter(v=>now-v.at<25000&&now-v.at>=-5000).sort((a,b)=>b.at-a.at)[0]]).filter(([,v])=>v);if(!users.length){c.names.textContent='Aucun membre actif dans ce champ.';continue;}for(const [uid,v] of users){const col=colors[Math.max(0,Object.keys(roster[c.team]||{}).sort().indexOf(uid))%colors.length];const span=document.createElement('span');span.style.color=col;span.textContent='● '+v.name+(v.active?' — actif':' — en pause')+(v.hash!==c.hash?' — position en attente':'');c.names.append(span);if(!c.hash||v.hash!==c.hash||!Number.isInteger(v.pos)||v.pos<0)continue;const r=rectAt(c,v.pos),b=c.wrap.getBoundingClientRect();if(!r)continue;const mark=document.createElement('div');Object.assign(mark.style,{position:'absolute',left:`${r.left-b.left}px`,top:`${r.top-b.top}px`,height:`${Math.max(14,r.height)}px`,borderLeft:`2px solid ${col}`,opacity:v.active?'1':'.45'});const tag=document.createElement('span');tag.textContent=v.name;Object.assign(tag.style,{position:'absolute',bottom:'100%',left:'-2px',background:col,color:'#142033',fontSize:'12px',padding:'2px 5px',whiteSpace:'nowrap',borderRadius:'2px'});mark.append(tag);c.layer.append(mark);}}}
+// The columns follow the panels of the active session, not team numbers.
+function orderPanels(session){
+ const teams=[...ids].sort((a,b)=>(panel(config,a,session)??0)-(panel(config,b,session)??0)||Number(a)-Number(b));
+ const sections=new Map([...grid.children].map(section=>[section.dataset.liveTeam,section]));
+ teams.forEach((team,i)=>{
+  const section=sections.get(team);if(!section)return;
+  const title=section.querySelector('h3');
+  const text=label(config,team,session,sessions)+' · Équipe '+team;
+  if(title.textContent!==text)title.textContent=text;
+  const column=String(i+1);
+  for(const cell of section.children)if(cell.style.gridColumn!==column)cell.style.gridColumn=column;
+  // Move the existing nodes for narrow screens and keyboard reading order.
+  // The Firestore and presence listeners remain attached to their original team.
+  if(grid.children[i]!==section)grid.insertBefore(section,grid.children[i]||null);
+ });
+}
+function updateMemberNames(members,error=false){
+ for(const section of grid.children){
+  const team=section.dataset.liveTeam,names=section.querySelector('.liveRoster');
+  const list=members.filter(m=>m.team===team).map(m=>m.name||'Étudiant').sort((a,b)=>a.localeCompare(b,'fr-CA',{numeric:true}));
+  names.textContent=error?'Noms des membres indisponibles.':list.length?list.join(' · '):'Aucun membre assigné.';
+ }
+}
+function startSession(session){stopSession();currentSession=session;assignmentKey=ids.map(t=>panel(config,t,session)||0).join(',');const token=epoch,uid=auth.currentUser?.uid;const valid=()=>token===epoch&&!root.hidden&&!$('dashboard').hidden&&!!uid&&auth.currentUser?.uid===uid;resize=new ResizeObserver(()=>{if(valid())paint();});for(const team of ids){const section=document.createElement('article');section.className='liveTeam';section.dataset.liveTeam=team;const title=document.createElement('h3');title.dataset.assignmentTeam=team;title.textContent=label(config,team,session,sessions)+' · Équipe '+team;const header=document.createElement('div');header.className='liveTeamHeader';header.style.gridColumn=team;header.style.gridRow='1';const rosterNames=document.createElement('div');rosterNames.className='liveRoster';rosterNames.textContent='Chargement des membres…';header.append(title,rosterNames);section.append(header);grid.append(section);const fields=questionFields(session,panel(config,team,session));for(const [field,label] of Object.entries(fields)){const h=document.createElement('h4');h.textContent=label;const wrap=document.createElement('div');wrap.className='liveWrap';const content=document.createElement('div');content.className='liveText';content.textContent='Chargement…';const layer=document.createElement('div');layer.className='liveLayer';layer.setAttribute('aria-hidden','true');wrap.append(content,layer);const names=document.createElement('div');names.className='liveNames';const cell=document.createElement('div');cell.className='liveCell';cell.style.gridRow=String(Object.keys(fields).indexOf(field)+2);cell.style.gridColumn=team;cell.append(h,wrap,names);section.append(cell);const c={team,field,wrap,text:content,layer,names,hash:null,seq:0};cards.push(c);resize.observe(content);stops.push(onSnapshot(doc(db,'teams',team,'workbooks',`s${session}`,'shared',field),{includeMetadataChanges:true},async s=>{if(!valid()||s.metadata.fromCache||s.metadata.hasPendingWrites)return;const seq=++c.seq;const text=s.data()?.text||'';c.hash=null;showRich(content,text);c.map=mapText(content);c.mathError=false;if(!text)content.textContent='Aucune réponse enregistrée.';renderMath(c,seq,valid);paint();const hash=await digest(text);if(valid()&&seq===c.seq){c.hash=text?hash:null;paint();}},()=>{if(valid()){c.seq++;c.hash=null;content.textContent='Lecture indisponible.';paint();}}));}
+stops.push(onValue(ref(rtdb,`presenceRoster/${team}`),s=>{if(valid()){roster[team]=s.val()||{};paint();}},()=>{if(valid()){delete roster[team];paint();}}));
+stops.push(onValue(ref(rtdb,`presence/${team}/s${session}`),s=>{if(valid()){rows[team]=s.val()||{};cards.filter(c=>c.team===team).forEach(c=>c.presenceError=false);paint();}},()=>{if(valid()){delete rows[team];cards.filter(c=>c.team===team).forEach(c=>c.presenceError=true);paint();}}));}
+stops.push(onSnapshot(collection(db,'members'),{includeMetadataChanges:true},s=>{if(valid()&&!s.metadata.fromCache&&!s.metadata.hasPendingWrites)updateMemberNames(s.docs.map(d=>d.data()));},()=>{if(valid())updateMemberNames([],true);}),onValue(ref(rtdb,'.info/connected'),s=>{if(valid()){connected=s.val()===true;paint();}}),onValue(ref(rtdb,'.info/serverTimeOffset'),s=>{if(valid()){offset=s.val()||0;paint();}}));orderPanels(session);paint();timer=setInterval(()=>{if(valid())paint();},1000);}
+// Listen directly to the same confirmed Firestore setting as Configuration.
+function start(){
+ stop();
+ const token=watchEpoch,uid=auth.currentUser?.uid;
+ const valid=()=>token===watchEpoch&&!root.hidden&&!$('dashboard').hidden&&!!uid&&auth.currentUser?.uid===uid;
+ if(!valid())return;
+ status.textContent='Chargement de la séance active…';
+ const unavailable=()=>{if(valid()){config=null;stopSession();status.textContent='Séance active indisponible. Vérifiez la configuration.';}};
+ stopConfig=onSnapshot(doc(db,'settings','current'),{includeMetadataChanges:true},s=>{
+  if(!valid()||s.metadata.fromCache||s.metadata.hasPendingWrites)return;
+  const next=s.data();
+  if(![1,2,3].includes(next?.session)){unavailable();return;}
+  config=next;
+  if(currentSession!==next.session||assignmentKey!==ids.map(t=>panel(next,t,next.session)||0).join(','))startSession(next.session);
+  else {orderPanels(currentSession);paint();}
+ },unavailable);
+}
+$('liveToggle').onclick=()=>{
+ root.hidden=!root.hidden;
+ $('liveToggle').textContent=root.hidden?'Ouvrir le suivi en direct':'Fermer le suivi en direct';
+ if(root.hidden)stop();else start();
+};
+new MutationObserver(()=>{if($('dashboard').hidden){root.hidden=true;$('liveToggle').textContent='Ouvrir le suivi en direct';stop();}}).observe($('dashboard'),{attributes:true,attributeFilter:['hidden']});
