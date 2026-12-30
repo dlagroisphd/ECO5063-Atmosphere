@@ -1,5 +1,5 @@
-import {graph} from './diagram-continuity.js?v=66protect2';
-import {isTutorMark,stripTutorMarks as stripForAnnotations} from './diagram-markup.js?v=342322';
+import {graph} from './diagram-continuity.js?v=018';
+import {isTutorMark,stripTutorMarks as stripForAnnotations} from './diagram-markup.js?v=018';
 const cell=e=>e?.localName==='mxCell'?e:e?.querySelector('mxCell');
 const id=e=>e.getAttribute('id')||cell(e)?.getAttribute('id');
 const entries=m=>[...m.querySelector('root').children];

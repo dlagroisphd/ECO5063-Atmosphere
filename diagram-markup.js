@@ -1,6 +1,6 @@
 // Remove ONLY dedicated annotation palette objects from exported / inherited XML.
 // No color-based heuristics: scientifically significant red/orange cells survive.
-import {graph} from './diagram-continuity.js?v=66protect2';
+import {graph} from './diagram-continuity.js?v=018';
 const names=new Set(['correct','clarify','note','link']);
 const cell=e=>e?.localName==='mxCell'?e:e?.querySelector('mxCell');
 const id=e=>e.getAttribute('id')||cell(e)?.getAttribute('id');

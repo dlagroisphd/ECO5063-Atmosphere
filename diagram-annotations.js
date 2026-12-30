@@ -2,8 +2,8 @@
 // The annotation document never contains XML or modifies a conceptMaps document.
 import {auth,db} from './common.js';
 import {collection,doc,onSnapshot,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import {mapTargets} from './diagram-targets.js?v=34232';
-import {focusMapTarget} from './diagram-navigation.js?v=34232';
+import {mapTargets} from './diagram-targets.js?v=018';
+import {focusMapTarget} from './diagram-navigation.js?v=018';
 const $=id=>document.getElementById(id);
 const root=$('mapAnnotations'),form=$('annotationForm'),list=$('annotationList'),status=$('annotationStatus');
 const target=$('annotationTarget'),kind=$('annotationKind'),message=$('annotationText'),submit=$('annotationSubmit'),cancel=$('annotationCancel'),resolved=$('annotationShowResolved');

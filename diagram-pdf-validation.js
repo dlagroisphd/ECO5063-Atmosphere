@@ -1,6 +1,6 @@
 // PDF exports must reflect a manually corrected map; never hide tutor annotations.
-import {graph} from './diagram-continuity.js?v=342323';
-import {isTutorMark} from './diagram-markup.js?v=342322';
+import {graph} from './diagram-continuity.js?v=018';
+import {isTutorMark} from './diagram-markup.js?v=018';
 export async function requireCleanMap(xml){
  if(typeof xml!=='string'||!xml)throw Error('Aucune carte enregistrée.');
  const model=await graph(xml);

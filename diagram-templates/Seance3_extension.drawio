@@ -1,33 +1,36 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net">
   <diagram name="Séance 3" id="s3">
-    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="827" pageHeight="1169">
+    <mxGraphModel grid="1" gridSize="10" page="0" pageWidth="1200" pageHeight="940">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="s3_start" value="Activités humaines et atmosphère" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;fillColor=#eeeeee;fontStyle=1;editable=0;deletable=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="180" y="35" width="460" height="50" />
+        <mxCell id="s3_sessionHeading" value="Séance 3" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#334155;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="40" y="55" width="1040" height="30" />
         </mxCell>
-        <mxCell id="s3_zone1" value="" style="rounded=1;dashed=1;fillColor=none;strokeColor=#5686bd;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="40" y="115" width="740" height="245" />
+        <mxCell id="s3_start" value="Perturbations d’origine humaine" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;fillColor=#eeeeee;fontStyle=1;editable=0;deletable=0;strokeColor=#475569;fontColor=#172033;movable=0;resizable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="250" y="95" width="620" height="56" />
         </mxCell>
-        <mxCell id="s3_title1" value="Panneau 1 — Composition atmosphérique" style="text;html=1;align=left;fontStyle=1;fontSize=16;fontColor=#5686bd;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="55" y="123" width="710" height="30" />
+        <mxCell id="s3_zone1" value="" style="rounded=1;dashed=1;dashPattern=5 4;strokeWidth=1.5;fillColor=#f4f5fc;strokeColor=#3c4b9e;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="40" y="185" width="330" height="625" />
         </mxCell>
-        <mxCell id="s3_zone2" value="" style="rounded=1;dashed=1;fillColor=none;strokeColor=#48967b;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="40" y="390" width="740" height="245" />
+        <mxCell id="s3_title1" value="Panneau 1&lt;br&gt;Changements climatiques" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#3c4b9e;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="48" y="195" width="314" height="58" />
         </mxCell>
-        <mxCell id="s3_title2" value="Panneau 2 — Particules et dispersion" style="text;html=1;align=left;fontStyle=1;fontSize=16;fontColor=#48967b;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="55" y="398" width="710" height="30" />
+        <mxCell id="s3_zone2" value="" style="rounded=1;dashed=1;dashPattern=5 4;strokeWidth=1.5;fillColor=#f2faf9;strokeColor=#237b76;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="395" y="185" width="330" height="625" />
         </mxCell>
-        <mxCell id="s3_zone3" value="" style="rounded=1;dashed=1;fillColor=none;strokeColor=#c28d42;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="40" y="665" width="740" height="245" />
+        <mxCell id="s3_title2" value="Panneau 2&lt;br&gt;Pollution particulaire" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#237b76;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="403" y="195" width="314" height="58" />
         </mxCell>
-        <mxCell id="s3_title3" value="Panneau 3 — Pollution lumineuse" style="text;html=1;align=left;fontStyle=1;fontSize=16;fontColor=#c28d42;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="55" y="673" width="710" height="30" />
+        <mxCell id="s3_zone3" value="" style="rounded=1;dashed=1;dashPattern=5 4;strokeWidth=1.5;fillColor=#fff9f1;strokeColor=#a66017;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="750" y="185" width="330" height="625" />
         </mxCell>
-        <mxCell id="s3_end" value="Conditions environnementales du vivant" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;fillColor=#eeeeee;fontStyle=1;editable=0;deletable=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="180" y="950" width="460" height="50" />
+        <mxCell id="s3_title3" value="Panneau 3&lt;br&gt;Pollution lumineuse" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#a66017;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="758" y="195" width="314" height="58" />
+        </mxCell>
+        <mxCell id="s3_end" value="Modification des conditions de vie" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;fillColor=#eeeeee;fontStyle=1;editable=0;deletable=0;strokeColor=#475569;fontColor=#172033;movable=0;resizable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="250" y="850" width="620" height="56" />
         </mxCell>
       </root>
     </mxGraphModel>

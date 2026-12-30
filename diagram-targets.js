@@ -1,6 +1,6 @@
 // Targets of annotations are stable cell IDs in the last saved cumulative map.
 // Text extracted from Draw.io is rendered by the host as text, never as HTML.
-import {graph} from './diagram-continuity.js?v=66protect2';
+import {graph} from './diagram-continuity.js?v=018';
 const cell=e=>e.localName==='mxCell'?e:e.querySelector('mxCell');
 const id=e=>e.getAttribute('id')||cell(e)?.getAttribute('id');
 const clean=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|#160);/gi,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();

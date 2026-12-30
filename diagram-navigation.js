@@ -1,5 +1,5 @@
 // View-only navigation for the single cumulative graph. Nothing is persisted.
-import {graph} from './diagram-continuity.js?v=66protect2';
+import {graph} from './diagram-continuity.js?v=018';
 export const diagramOrigin='https://embed.diagrams.net';
 const root=document.getElementById('mapNavigation'),status=document.getElementById('mapNavigationStatus');
 const buttons=root?[...root.querySelectorAll('[data-map-focus]')]:[];
@@ -39,21 +39,26 @@ export async function sessionRegions(xml,n){
   const r={x,y,w,h};memo.set(id,r);return r;
  }
  const all=[...byId.keys()].map(id=>({id,r:rectangle(id)})).filter(e=>e.r&&e.r.w+e.r.h>0);
- const result={};
+ const landmarks=[];
  for(let s=1;s<=Math.min(3,n);s++){
   const prefix=s===1?'':'s'+s+'_',ids=[];
   for(let i=1;i<=3;i++)for(const key of ['zone','title','a','b','c'])ids.push(prefix+key+i);
-  // Anchors are shared when an extension is appended. Do not consider a lone
-  // anchor a recognizable section if its three panels were all deleted.
   const own=all.filter(e=>ids.some(id=>e.id===id||e.id.startsWith(id+'_ext')));
   if(!own.length)continue;
-  const anchor=s===1?'start':s===2?'end':'s2_end';
-  const terminal=prefix+'end',legend=prefix+'legend';
-  const markers=[...own,...all.filter(e=>[anchor,terminal,legend].includes(e.id))];
-  const b=union(markers.map(e=>e.r));
-  // Include nearby added concepts (including ones outside the panel outline).
-  // The template landmarks delimit the portion vertically.
-  const nearby=all.filter(e=>e.r.y+e.r.h/2>=b.y&&e.r.y+e.r.h/2<=b.y+b.h);
+  const uniqueStart=prefix+'start';
+  const anchor=all.some(e=>e.id===uniqueStart)?uniqueStart:(s===2?'end':'s2_end');
+  const markers=[...own,...all.filter(e=>[anchor,prefix+'end',prefix+'legend',prefix+'sessionHeading'].includes(e.id))];
+  landmarks.push({s,markers,b:union(markers.map(e=>e.r))});
+ }
+ // Legacy vertical maps remain navigable; new maps are horizontal.
+ const horizontal=landmarks.some((e,i)=>i>0&&e.b.x>=landmarks[i-1].b.x+landmarks[i-1].b.w);
+ const axis=horizontal?'x':'y',size=horizontal?'w':'h';
+ const result={};
+ for(let i=0;i<landmarks.length;i++){
+  const {s,markers,b}=landmarks[i],prev=landmarks[i-1]?.b,next=landmarks[i+1]?.b;
+  const lo=prev?(prev[axis]+prev[size]+b[axis])/2:b[axis]-100;
+  const hi=next?(b[axis]+b[size]+next[axis])/2:b[axis]+b[size]+100;
+  const nearby=all.filter(e=>e.r[axis]+e.r[size]/2>=lo&&e.r[axis]+e.r[size]/2<=hi);
   result[s]=pad(union([...markers,...nearby].map(e=>e.r)));
  }
  return result;

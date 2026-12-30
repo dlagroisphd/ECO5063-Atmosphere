@@ -1,6 +1,6 @@
-import {requireCleanMap} from './diagram-pdf-validation.js?v=352';
-import {diagramSaveForPublication} from './diagram-admin.js?v=352';
-import {compositeMap,sameMarkup} from './diagram-overlay.js?v=3424';
+import {requireCleanMap} from './diagram-pdf-validation.js?v=018';
+import {diagramSaveForPublication} from './diagram-admin.js?v=018';
+import {compositeMap,sameMarkup} from './diagram-overlay.js?v=018';
 import {db} from './common.js';
 import {doc,getDocFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const origin='https://embed.diagrams.net';

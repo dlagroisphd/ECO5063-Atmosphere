@@ -1,5 +1,5 @@
 // Durable, private copies of the committed collective map. No reference-map data.
-import {compositeMap,partitionMap,markupOf,markupRevision,sameMarkup} from './diagram-overlay.js?v=3424';
+import {compositeMap,partitionMap,markupOf,markupRevision,sameMarkup} from './diagram-overlay.js?v=018';
 import {db} from './common.js';
 import {doc,collection,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 export const checkpointCollection=n=>collection(db,'conceptMapBackups','s'+n,'points');

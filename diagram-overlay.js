@@ -1,8 +1,8 @@
 // A map has a single scientific XML writer. The tutor-only markup field is
 // independently versioned, even while a captain owns the scientific XML.
 // Legacy maps without markup retain the annotations embedded in their XML.
-import {graph} from './diagram-continuity.js?v=342323';
-import {isTutorMark,stripTutorMarks} from './diagram-markup.js?v=342322';
+import {graph} from './diagram-continuity.js?v=018';
+import {isTutorMark,stripTutorMarks} from './diagram-markup.js?v=018';
 const cell=e=>e?.localName==='mxCell'?e:e?.querySelector('mxCell');
 const id=e=>e.getAttribute('id')||cell(e)?.getAttribute('id');
 const children=m=>[...m.querySelector('root').children];

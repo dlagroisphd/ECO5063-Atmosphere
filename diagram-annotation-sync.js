@@ -1,9 +1,9 @@
 // Student-only incremental updates. Never send a replacement scientific graph
 // while the captain is editing. Page ID is fixed only inside the student editor.
-import {graph} from './diagram-continuity.js?v=342323';
-import {isTutorMark} from './diagram-markup.js?v=342322';
-import {partitionMap,compositeMap} from './diagram-overlay.js?v=3424';
-import {protection,validateProtected} from './diagram-protection.js?v=3424';
+import {graph} from './diagram-continuity.js?v=018';
+import {isTutorMark} from './diagram-markup.js?v=018';
+import {partitionMap,compositeMap} from './diagram-overlay.js?v=018';
+import {protection,validateProtected} from './diagram-protection.js?v=018';
 
 const serial=e=>new XMLSerializer().serializeToString(e);
 const cell=e=>e.localName==='mxCell'?e:e.querySelector('mxCell');

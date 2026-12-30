@@ -1,36 +1,39 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net">
   <diagram name="Séance 1" id="s1">
-    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="827" pageHeight="1169">
+    <mxGraphModel grid="1" gridSize="10" page="0" pageWidth="1200" pageHeight="940">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="legend" value="Ajoutez les concepts et les liens. Indiquez le mécanisme sur chaque flèche.&#10;Trait plein : mécanisme établi ; pointillé : relation hypothétique ou conditionnelle (à préciser)." style="text;html=1;whiteSpace=wrap;align=left;fontSize=13;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="40" y="10" width="740" height="55" />
+        <mxCell id="legend" value="Ajoutez les concepts et les liens. Indiquez le mécanisme sur chaque flèche.&#10;Trait plein : mécanisme établi ; pointillé : relation hypothétique ou conditionnelle (à préciser)." style="text;html=1;whiteSpace=wrap;align=left;fontSize=13;editable=0;deletable=0;fontColor=#334155;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="40" y="7" width="1040" height="44" />
         </mxCell>
-        <mxCell id="start" value="L’atmosphère terrestre" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;fillColor=#eeeeee;fontStyle=1;editable=0;deletable=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="180" y="85" width="460" height="50" />
+        <mxCell id="sessionHeading" value="Séance 1" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#334155;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="40" y="55" width="1040" height="30" />
         </mxCell>
-        <mxCell id="zone1" value="" style="rounded=1;dashed=1;fillColor=none;strokeColor=#5686bd;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="40" y="165" width="740" height="245" />
+        <mxCell id="start" value="L’atmosphère terrestre" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;fillColor=#eeeeee;fontStyle=1;editable=0;deletable=0;strokeColor=#475569;fontColor=#172033;movable=0;resizable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="250" y="95" width="620" height="56" />
         </mxCell>
-        <mxCell id="title1" value="Panneau 1 — Structure de l’atmosphère" style="text;html=1;align=left;fontStyle=1;fontSize=16;fontColor=#5686bd;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="55" y="173" width="710" height="30" />
+        <mxCell id="zone1" value="" style="rounded=1;dashed=1;dashPattern=5 4;strokeWidth=1.5;fillColor=#f4f5fc;strokeColor=#3c4b9e;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="40" y="185" width="330" height="625" />
         </mxCell>
-        <mxCell id="zone2" value="" style="rounded=1;dashed=1;fillColor=none;strokeColor=#48967b;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="40" y="440" width="740" height="245" />
+        <mxCell id="title1" value="Panneau 1&lt;br&gt;Structure de l’atmosphère" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#3c4b9e;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="48" y="195" width="314" height="58" />
         </mxCell>
-        <mxCell id="title2" value="Panneau 2 — Mouvements de l’air" style="text;html=1;align=left;fontStyle=1;fontSize=16;fontColor=#48967b;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="55" y="448" width="710" height="30" />
+        <mxCell id="zone2" value="" style="rounded=1;dashed=1;dashPattern=5 4;strokeWidth=1.5;fillColor=#f2faf9;strokeColor=#237b76;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="395" y="185" width="330" height="625" />
         </mxCell>
-        <mxCell id="zone3" value="" style="rounded=1;dashed=1;fillColor=none;strokeColor=#c28d42;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="40" y="715" width="740" height="245" />
+        <mxCell id="title2" value="Panneau 2&lt;br&gt;Mouvements de l’air" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#237b76;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="403" y="195" width="314" height="58" />
         </mxCell>
-        <mxCell id="title3" value="Panneau 3 — Eau et nuages" style="text;html=1;align=left;fontStyle=1;fontSize=16;fontColor=#c28d42;editable=0;deletable=0;" vertex="1" parent="1" connectable="0">
-          <mxGeometry as="geometry" x="55" y="723" width="710" height="30" />
+        <mxCell id="zone3" value="" style="rounded=1;dashed=1;dashPattern=5 4;strokeWidth=1.5;fillColor=#fff9f1;strokeColor=#a66017;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="750" y="185" width="330" height="625" />
         </mxCell>
-        <mxCell id="end" value="Conditions physiques des milieux de vie" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;fillColor=#eeeeee;fontStyle=1;editable=0;deletable=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="180" y="1000" width="460" height="50" />
+        <mxCell id="title3" value="Panneau 3&lt;br&gt;Eau et nuages" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#a66017;editable=0;deletable=0;movable=0;resizable=0;" vertex="1" parent="1" connectable="0">
+          <mxGeometry as="geometry" x="758" y="195" width="314" height="58" />
+        </mxCell>
+        <mxCell id="end" value="Conditions physiques des milieux de vie" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;fillColor=#eeeeee;fontStyle=1;editable=0;deletable=0;strokeColor=#475569;fontColor=#172033;movable=0;resizable=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="250" y="850" width="620" height="56" />
         </mxCell>
       </root>
     </mxGraphModel>
