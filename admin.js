@@ -1,21 +1,21 @@
 import {syncQuestionReview} from './question-review.js?v=3521';
 import {allWorkbookFields,sessionQuestions} from './workbook-questions.js?v=350';
-import {syncSummaryRoster,rosterNames,summaryRosterRef} from './summary-roster-admin.js?v=018';
-import {syncPublishedMaps} from './published-maps.js?v=018';
+import {syncSummaryRoster,rosterNames,summaryRosterRef} from './summary-roster-admin.js?v=019';
+import {syncPublishedMaps} from './published-maps.js?v=019';
 import {syncAssistance} from './assistance.js?v=3521';
 import {syncSessionMode} from './session-mode.js?v=3421';
 import {syncTutorNotes,clearTutorNotes,notesHaveDraft,flushActiveTutorNotes} from './tutor-notes.js?v=342337';
-import {syncSessionArchive} from './session-archive.js?v=018';
+import {syncSessionArchive} from './session-archive.js?v=019';
 import './maintenance-export.js?v=350';
 import {syncTutorDiscussion} from './discussion-tutor.js?v=3521';
 import {startTutorGuides,stopTutorGuides} from './tutor-guide-import.js?v=3521';
 import {syncTutorMap} from './tutor-map-reference.js?v=352';
 import {watchPortalPresence} from './portal-presence.js?v=017';
 import {syncSummary} from './shared-summary.js?v=3521';
-import {syncTutorTurn,stopTutorTurn} from "./diagram-turn.js?v=018";
-import {diagramSession,clearDiagrams,diagramHasDraft} from './diagram-admin.js?v=018';
+import {syncTutorTurn,stopTutorTurn} from "./diagram-turn.js?v=019";
+import {diagramSession,clearDiagrams,diagramHasDraft} from './diagram-admin.js?v=019';
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
-import {renderPhases,initPhaseControls,archiveAccess,archiveMessage} from './phases-admin.js?v=018';
+import {renderPhases,initPhaseControls,archiveAccess,archiveMessage} from './phases-admin.js?v=019';
 import {auth,db,$,status,fail} from './common.js';
 import {signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {doc,collection,getDoc,getDocFromServer,onSnapshot,runTransaction,updateDoc,getDocs,getDocsFromServer,writeBatch,deleteField} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
@@ -102,7 +102,7 @@ function renderWorkbook(){
 }
 $('toggleWorkbook').onclick=async()=>{if(workbookBusy)return;$('workbookLocal').textContent='';const expectedSession=config.session,expectedOpen=config.workbookOpen===true;if(expectedOpen&&!confirm('Verrouiller le document ? Les contributions non enregistrées risquent d’être perdues.'))return;workbookBusy=true;renderWorkbook();try{if(!expectedOpen&&!(await syncPresence(true,true)))throw Error('Permissions collaboratives non confirmées : synchronisez-les dans Constitution des équipes.');await runTransaction(db,async tx=>{const ref=doc(db,'settings','current'),s=await tx.get(ref),c=s.data();if(c.session!==expectedSession||(c.workbookOpen===true)!==expectedOpen)throw Error('Configuration modifiée : réessayez.');if(!expectedOpen){if(!locked(c)||![1,2,3].includes(c.session)||c.phaseSession!==c.session||c.phase<6||c.phase>8)throw Error('Le document ne peut être déverrouillé que pendant la recherche, la mise en commun ou la construction de la carte.');const pdf=await tx.get(doc(db,'teachingFiles',`s${c.session}-pdf`));if(pdf.data()?.published!==true)throw Error('Rendez d’abord le PDF de la séance active disponible dans Documents pédagogiques.');}tx.update(ref,{workbookOpen:!expectedOpen});});}catch(e){$('workbookLocal').textContent=e.message||String(e);fail(e)}finally{workbookBusy=false;renderWorkbook();renderPilot();}};
 
-import {execute as syncPresence} from './presence-admin.js?v=018';
+import {execute as syncPresence} from './presence-admin.js?v=019';
 
 // Load optional live monitoring only when requested, independently of authentication.
 const liveButton=$('liveToggle');

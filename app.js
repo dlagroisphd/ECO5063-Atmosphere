@@ -1,5 +1,5 @@
 import {syncQuestionReview} from './question-review.js?v=3521';
-import {syncPublishedMaps} from './published-maps.js?v=018';
+import {syncPublishedMaps} from './published-maps.js?v=019';
 import './student-pilot.js?v=353';
 import {syncAssistance} from './assistance.js?v=3521';
 let presenceModule=null, presenceLoading=null, desiredPresence=null;
@@ -11,7 +11,7 @@ function syncStudentPresence(uid){
 }
 async function stopStudentPresence(){desiredPresence=null;try{await presenceModule?.stopStudentPresence();}catch(e){console.warn('Présence portail :',e);}}
 import {syncSummary} from './shared-summary.js?v=3521';
-import {syncStudentTurn} from "./diagram-turn.js?v=018";
+import {syncStudentTurn} from "./diagram-turn.js?v=019";
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
 import {syncCollaborative,flushCollaborative} from './collaborative.js?v=017';
 import {renderPhases,archiveAccess,archiveMessage} from './phases.js?v=352';

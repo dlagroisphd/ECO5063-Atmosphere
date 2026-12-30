@@ -14,11 +14,103 @@ function index(model){
  for(const e of entries(model)){const k=id(e);if(!k||all.has(k))throw Error('Identifiant Draw.io absent ou dupliqué.');all.set(k,e);}
  return all;
 }
+// A locked node does not lock the surrounding canvas. Guard the entire
+// earlier section as well, using the coordinates of the active template.
+function geometryNumber(e,k){
+ const n=Number(e.getAttribute(k)||0);
+ if(!Number.isFinite(n))throw Error('Coordonnée de carte invalide.');
+ return n;
+}
+function geometryIndex(all){
+ const memo=new Map();
+ const point=(g,kind)=>[...g.children].find(p=>p.localName==='mxPoint'&&p.getAttribute('as')===kind);
+ function rect(k,seen=new Set()){
+  if(memo.has(k))return memo.get(k);
+  if(seen.has(k))throw Error('Groupe de concepts invalide.');
+  const c=cell(all.get(k)),g=c?.querySelector('mxGeometry');
+  if(!g||c.getAttribute('vertex')!=='1')return null;
+  let x=geometryNumber(g,'x'),y=geometryNumber(g,'y'),w=geometryNumber(g,'width'),h=geometryNumber(g,'height');
+  const parent=c.getAttribute('parent'),pc=cell(all.get(parent));
+  if(pc?.getAttribute('edge')==='1')return null; // edge labels checked against their edge below
+  if(pc?.getAttribute('vertex')==='1'){
+   const p=rect(parent,new Set([...seen,k]));if(!p)return null;
+   if(g.getAttribute('relative')==='1'){x*=p.w;y*=p.h;const off=point(g,'offset');if(off){x+=geometryNumber(off,'x');y+=geometryNumber(off,'y');}}
+   x+=p.x;y+=p.y;
+  }else if(g.getAttribute('relative')==='1')return null;
+  const r={x,y,w,h};memo.set(k,r);return r;
+ }
+ return {rect,point};
+}
+function sectionBoundary(old,all){
+ if(!old)return null;
+ const ids=index(old),n=[...ids.keys()].some(k=>/^s2_zone1(?:_ext[0-9]+)?$/.test(k))?3:2;
+ const prefix='s'+n+'_';
+ const zone=[...all.keys()].find(k=>k===prefix+'zone1'||k.startsWith(prefix+'zone1_ext'));
+ if(!zone)throw Error('Repère de la séance active absent : contactez le tuteur.');
+ const r=geometryIndex(all).rect(zone);
+ if(!r)throw Error('Position de la séance active inconnue.');
+ // Horizontal Atmosphere templates have a session heading; support the
+ // older vertical test maps without granting access to the previous area.
+ const horizontal=[...all.keys()].some(k=>k===prefix+'sessionHeading'||k.startsWith(prefix+'sessionHeading_ext'));
+ return {n,axis:horizontal?'x':'y',cut:horizontal?r.x-80:r.y-15};
+}
+function validateSection(all,p){
+ if(!p.section)return;
+ const {n,axis,cut}=p.section,{rect,point}=geometryIndex(all),size=axis==='x'?'w':'h';
+ const err=()=>{throw Error('Zone des séances précédentes verrouillée. Déplacez ou supprimez le concept/la flèche hors de cette zone et travaillez dans la séance '+n+'.');};
+ const check=v=>{if(!Number.isFinite(v)||v<cut-0.01)err();};
+ const edgeMemo=new Map();
+ function edgeMin(k,seen=new Set()){
+  if(edgeMemo.has(k))return edgeMemo.get(k);
+  if(seen.has(k))err();
+  const c=cell(all.get(k)),g=c?.querySelector('mxGeometry');
+  if(!g)err();
+  const parent=rect(c.getAttribute('parent')),o=parent?.[axis]||0;
+  const values=[];
+  for(const [attr,kind] of [['source','sourcePoint'],['target','targetPoint']]){
+   const terminal=c.getAttribute(attr);
+   if(terminal){
+    if(p.inherited.has(terminal))err(); // no new student links to an older session
+    const r=rect(terminal);
+    if(r)values.push(r[axis]);
+    else if(cell(all.get(terminal))?.getAttribute('edge')==='1')values.push(edgeMin(terminal,new Set([...seen,k])));
+    else err();
+   }else{
+    const q=point(g,kind);if(!q)err();values.push(o+geometryNumber(q,axis));
+   }
+  }
+  // Also protect the route of a connector, not just its endpoints.
+  for(const q of g.querySelectorAll('mxPoint')){
+   if(q.getAttribute('as')==='offset'||q.getAttribute('as')==='sourcePoint'&&c.hasAttribute('source')||q.getAttribute('as')==='targetPoint'&&c.hasAttribute('target'))continue;
+   values.push(o+geometryNumber(q,axis));
+  }
+  const min=Math.min(...values);check(min);edgeMemo.set(k,min);return min;
+ }
+ for(const [k,e] of all){
+  if(p.baseline.has(k))continue;
+  const c=cell(e),g=c?.querySelector('mxGeometry');
+  if(c?.getAttribute('edge')==='1'){edgeMin(k);continue;}
+  if(c?.getAttribute('vertex')!=='1')continue;
+  const r=rect(k);
+  if(r){
+   // Include the left/top extent of a rotated shape.
+   const angle=(Number(styleMap(c.getAttribute('style')||'').get('rotation'))||0)*Math.PI/180;
+   const extent=(Math.abs(Math.cos(angle))*r[size]+Math.abs(Math.sin(angle))*r[axis==='x'?'h':'w'])/2;
+   check(r[axis]+r[size]/2-extent);
+  }else{
+   const parent=c.getAttribute('parent');
+   if(cell(all.get(parent))?.getAttribute('edge')!=='1'||!g||p.inherited.has(parent))err();
+   const off=point(g,'offset'),offset=off?geometryNumber(off,axis):0;
+   check(edgeMin(parent)+Math.min(0,offset)-Math.abs(geometryNumber(g,axis==='x'?'width':'height'))/2);
+  }
+ }
+}
 // Every captain receives a fresh server-based guard. In session 1 previous=null:
 // tutor marks are still protected; no ordinary concepts from this session are locked.
 export async function protection(previous,current){
  const old=previous?await graph(previous):null,model=await graph(current),all=index(model);
  const inherited=new Set(old?entries(old).filter(content).map(id):[]);
+ const section=sectionBoundary(old,all);
  const annotationIds=new Set([...all].filter(([,e])=>isTutorMark(e)).map(([k])=>k));
  // Include any child label or grouped content of the marks, recursively.
  const children=new Map();
@@ -34,7 +126,7 @@ export async function protection(previous,current){
  const locked=new Set([...baseline].filter(([,e])=>content(e)).map(([k])=>k));
  // The flags only exist in the captain's local editor. Saving strips them.
  for(const [k,e] of all){if(!locked.has(k))continue;const c=cell(e),s=styleMap(c.getAttribute('style')||'');for(const key of keys)s.set(key,key==='locked'?'1':'0');c.setAttribute('style',styleString(s));}
- return {baseline,locked,annotationIds,annotationAncestors,xml:locked.size?serial(model):current};
+ return {baseline,locked,inherited,section,annotationIds,annotationAncestors,xml:locked.size?serial(model):current};
 }
 export async function validateProtected(xml,p){
  const model=await graph(xml),all=index(model);
@@ -54,6 +146,7 @@ export async function validateProtected(xml,p){
   if(!p.baseline.has(k)&&p.locked.has(cell(e)?.getAttribute('parent')))throw Error('Ajout dans un groupe protégé interdit. Créez le concept à l’extérieur du groupe.');
   if(isTutorMark(e)&&!p.annotationIds?.has(k))throw Error('Seul le tuteur peut ajouter une annotation dédiée. Annulez cet ajout (Ctrl+Z).');
  }
+ validateSection(all,p);
  return p.locked.size?serial(model):xml;
 }
 

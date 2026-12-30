@@ -1,8 +1,8 @@
-import {captainPage,captainMarks,annotationPatch,verifyAnnotationPatch} from './diagram-annotation-sync.js?v=018';
+import {captainPage,captainMarks,annotationPatch,verifyAnnotationPatch} from './diagram-annotation-sync.js?v=019';
 import {conceptPaletteConfig,editorUrl} from './diagram-palette.js?v=3424';
 import {navigationLoadOptions,attachNavigation,detachNavigation,navigationUnavailable,navigationReply,setNavigationContext} from './diagram-navigation.js?v=018';
 import {checkpoint} from './diagram-checkpoints.js?v=018';
-import {protection,validateProtected,annotationProtection,validateAnnotationOnly} from './diagram-protection.js?v=018';
+import {protection,validateProtected,annotationProtection,validateAnnotationOnly} from './diagram-protection.js?v=019';
 import {compositeMap,partitionMap,markupOf,markupRevision} from './diagram-overlay.js?v=018';
 import {extendDiagram} from './diagram-continuity.js?v=018';
 import {auth,db} from './common.js';
@@ -65,7 +65,7 @@ const ref=n=>doc(db,'conceptMaps','s'+n);
 const dirty=n=>drafts.has(n)&&drafts.get(n)!==saved.get(n);
 function schedule(n){clearTimeout(delays.get(n));delays.set(n,setTimeout(()=>persist(n),2000));}
 async function persist(n,manual=false){
- clearTimeout(delays.get(n));if(captain&&markSync){if(!manual)schedule(n);return false;}if(pending.has(n)){if(!manual)return pending.get(n);if(!await pending.get(n))return false;return persist(n,true);}if(!drafts.has(n)){if(manual&&session===n)status("Aucun diagramme chargé.");return false;}if(!dirty(n)&&(!manual||(revisions.get(n)||0)>0)){if(manual&&session===n)status("Dernier XML reçu déjà enregistré dans Firebase — révision "+revisions.get(n)+".");return true;}
+ clearTimeout(delays.get(n));if(captain&&markSync){if(!manual)schedule(n);return false;}if(pending.has(n)){if(!manual)return pending.get(n);if(!await pending.get(n))return false;return persist(n,true);}if(!drafts.has(n)){if(manual&&session===n)status("Aucun diagramme chargé.");return false;}if(!dirty(n)&&(!manual||(revisions.get(n)||0)>0)){if(manual&&captain&&guard){try{await validateProtected(drafts.get(n),guard);}catch(e){if(session===n)status("Échec de sauvegarde : "+e.message);return false;}}if(manual&&session===n)status("Dernier XML reçu déjà enregistré dans Firebase — révision "+revisions.get(n)+".");return true;}
  if(!writable)return false;const expectedLease=lease;
  const raw=drafts.get(n), activeGuard=guard, revision=revisions.get(n)||0, onlyMarks=annotationOnly, isCaptain=captain, expectedMarkup=seenMarkup;
  if(session===n)status("Enregistrement dans Firebase…");

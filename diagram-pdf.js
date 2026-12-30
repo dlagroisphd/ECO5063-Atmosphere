@@ -1,5 +1,5 @@
 import {requireCleanMap} from './diagram-pdf-validation.js?v=018';
-import {diagramSaveForPublication} from './diagram-admin.js?v=018';
+import {diagramSaveForPublication} from './diagram-admin.js?v=019';
 import {compositeMap,sameMarkup} from './diagram-overlay.js?v=018';
 import {db} from './common.js';
 import {doc,getDocFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';

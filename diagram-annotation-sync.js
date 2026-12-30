@@ -3,7 +3,7 @@
 import {graph} from './diagram-continuity.js?v=018';
 import {isTutorMark} from './diagram-markup.js?v=018';
 import {partitionMap,compositeMap} from './diagram-overlay.js?v=018';
-import {protection,validateProtected} from './diagram-protection.js?v=018';
+import {protection,validateProtected} from './diagram-protection.js?v=019';
 
 const serial=e=>new XMLSerializer().serializeToString(e);
 const cell=e=>e.localName==='mxCell'?e:e.querySelector('mxCell');
