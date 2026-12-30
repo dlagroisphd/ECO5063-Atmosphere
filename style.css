@@ -1,1 +1,14 @@
-*{box-sizing:border-box}body{margin:0;background:#101c2c;color:#e6edf5;font:16px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:32px 20px}header{border-bottom:1px solid #51647b;padding-bottom:20px;margin-bottom:24px}h1{color:#e4c68b;font-size:32px}h2{font-size:21px}section{background:#1c2d42;border:1px solid #40536b;border-radius:12px;padding:20px;margin:16px 0}label{display:block;margin:12px 0 5px}input,select,button{font:inherit;padding:10px;border-radius:6px;border:1px solid #60748a}input,select{background:#101c2c;color:white;max-width:100%;width:100%}button{background:#e4c68b;color:#172233;cursor:pointer;margin:10px 5px 0 0}button:disabled{opacity:.5}a{color:#e4c68b}.muted{color:#b1c2d4}.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}#status{white-space:pre-wrap;color:#f2c68b} [hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:#f9fcff;color:#182e43;font:16px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:32px 20px}header{border-bottom:1px solid #a6bdcf;padding-bottom:20px;margin-bottom:24px}h1{color:#194d73;font-size:32px}h2{font-size:21px}section{background:#edf5fbde;border:1px solid #a6bdcf;border-radius:12px;padding:20px;margin:16px 0}label{display:block;margin:12px 0 5px}input,select,button{font:inherit;padding:10px;border-radius:6px;border:1px solid #a6bdcf}input,select{background:#f9fcff;color:#182e43;max-width:100%;width:100%}button{background:#276b91;color:#ffffff;cursor:pointer;margin:10px 5px 0 0}button:disabled{opacity:.5}a{color:#194d73}.muted{color:#465e72}.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}#status{white-space:pre-wrap;color:#194d73} [hidden]{display:none!important}
+
+/* Glacier — contraste et états des contrôles. */
+:root{color-scheme:light;--glacier-text:#182e43;--glacier-muted:#465e72;--glacier-accent:#194d73;--glacier-button:#276b91;--glacier-card:#edf5fbde}
+body{color:var(--glacier-text)}
+header{color:#edf5fb;border-bottom-color:#c9dbe655}
+header h1{color:#d7efff}
+section{background:var(--glacier-card);color:var(--glacier-text)}
+button, input[type=button],input[type=submit]{background:#276b91;color:#ffffff;border-color:#276b91}
+button:disabled{background:#e0eaf0;color:#3d5363;border-color:#a6bdcf;opacity:.8;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #194d73;outline-offset:2px}
+input,select,textarea{color:#182e43;accent-color:#276b91}
+main>#status,main>a{color:#d7efff}
+@media print{body,header,header h1,main>#status,main>a{color:#182e43!important}section{background:white!important}}
